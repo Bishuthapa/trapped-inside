@@ -43,6 +43,7 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
 - **Bosses** in the Deep Halls and the Final Chamber.
 - **Feedback:** damage numbers, hit sparks, screen shake and a short freeze on kills.
 - **Keyboard + mouse or gamepad**, with full menu navigation on a controller.
+- **The Camp:** every enemy drops bones, and you keep them when you die. Spend them on permanent unlocks: more HP, extra rerolls, a head start, and the Forbidden Arsenal of new upgrades.
 - **Saves your stats:** best time, wins, total kills and deepest level reached.
 - **Accessibility options:** turn off screen shake and the slow-motion effects.
 

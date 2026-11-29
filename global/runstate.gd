@@ -36,14 +36,25 @@ const DEFAULT_MODS: Dictionary = {
 	"perfect_window_bonus": 0.0,
 	"empower_mult_bonus": 0.0,
 	"finisher_area_mult": 1.0,
+	"lifesteal": 0.0,      # fraction of damage dealt healed back
+	"dash_damage": 0.0,    # damage dealt to enemies the dash passes through
 }
+
+const WIN_BONE_BONUS: int = 50
+const THICK_HIDE_HP: int = 25
 
 var run_seed: int = 0
 var rng := RandomNumberGenerator.new()
 var picked: Array[String] = []
 var mods: Dictionary = DEFAULT_MODS.duplicate()
 var floor_index: int = 1
-var bonus_pick: bool = false  # next upgrade pick offers rare+ only (mini-boss reward)
+var bonus_pick: bool = false
+var bones_this_run: int = 0
+var bones_mult: float = 1.0
+var rerolls_per_pick: int = REROLLS_PER_PICK
+var last_run_bones: int = 0  # banked amount shown on the end screens
+var _bones_banked: bool = false
+signal bones_changed(total: int)  # next upgrade pick offers rare+ only (mini-boss reward)
 var room_index: int = 1  # 1..ROOMS_PER_FLOOR = generated rooms, ROOMS_PER_FLOOR + 1 = finale
 
 
@@ -60,8 +71,47 @@ func start_run(p_seed: int = -1) -> void:
 	floor_index = 1
 	room_index = 1
 	bonus_pick = false
+	bones_this_run = 0
+	_bones_banked = false
+	_apply_unlocks()
 	_apply_debug_start()
 	upgrades_changed.emit()
+
+
+func _apply_unlocks() -> void:
+	# Permanent Camp unlocks (UnlockCatalog), applied at the start of a run.
+	bones_mult = 1.25 if SaveData.is_unlocked("bone_collector") else 1.0
+	rerolls_per_pick = REROLLS_PER_PICK + (1 if SaveData.is_unlocked("lucky_coin") else 0)
+	var pd: Node = get_node_or_null("/root/PlayerData")
+	if pd:
+		for tier in ["thick_hide_1", "thick_hide_2", "thick_hide_3"]:
+			if SaveData.is_unlocked(tier):
+				pd.increase_max_hp(THICK_HIDE_HP)
+	if SaveData.is_unlocked("head_start"):
+		var commons: Array[UpgradeData] = []
+		for u in UpgradeCatalog.all():
+			if u.rarity == UpgradeData.Rarity.COMMON and is_available(u):
+				commons.append(u)
+		if not commons.is_empty():
+			apply(commons[rng.randi_range(0, commons.size() - 1)])
+
+
+func add_bones(amount: int) -> int:
+	var added := int(round(amount * bones_mult))
+	bones_this_run += added
+	bones_changed.emit(bones_this_run)
+	return added
+
+
+# Moves this run's bones into the save (once per run). Called when the run
+# ends any way: death, victory, or quitting/restarting from the pause menu.
+func bank_bones(won: bool) -> int:
+	if _bones_banked:
+		return last_run_bones
+	_bones_banked = true
+	last_run_bones = bones_this_run + (WIN_BONE_BONUS if won else 0)
+	SaveData.add_bones(last_run_bones)
+	return last_run_bones
 
 
 func _apply_debug_start() -> void:
@@ -127,6 +177,8 @@ func stacks_of(id: String) -> int:
 func is_available(u: UpgradeData) -> bool:
 	if stacks_of(u.id) >= u.max_stacks:
 		return false
+	if u.unlock_id != "" and not SaveData.is_unlocked(u.unlock_id):
+		return false
 	if u.effects.has("restore_life"):
 		var pd: Node = get_node_or_null("/root/PlayerData")
 		if pd and pd.lives >= pd.MAX_LIVES:
@@ -166,6 +218,9 @@ func apply(u: UpgradeData) -> void:
 			"restore_life":
 				if pd:
 					pd.restore_life()
+			"max_hp_loss":
+				if pd:
+					pd.increase_max_hp(-mini(int(amount), pd.max_hp - 60))
 			_:
 				if mods.has(key):
 					mods[key] += amount
