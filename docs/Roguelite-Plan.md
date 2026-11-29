@@ -95,7 +95,7 @@ daily-seed mode is possible later.
 - [x] Generated rooms (`RoomBuilder`): arenas built in code from the hand-made levels' tiles; size, pillar layout, candles and enemies come from the run seed
 - [x] Run structure: 3 floors x (3 generated rooms + the floor's hand-made level as its finale); floor tints blue / green / red
 - [x] Healing: full heal on a new floor, +20% between rooms
-- [ ] Mini-boss inside generated rooms (finales 2 and 3 already have bosses)
+- [x] Mini-boss in the last generated room of each floor: Goblin Chief / Lizard Brute / Warrior Champion, enrage at half HP, boss bar, rare-or-better reward pick and a guaranteed heart
 - [ ] HUD list of current upgrades
 
 ### M3 — Meta + identity

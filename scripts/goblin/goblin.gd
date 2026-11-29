@@ -11,6 +11,8 @@ const PROJECTILE_SCENE: PackedScene = preload("res://effects/turret_arrow.tscn")
 @export var projectile_speed: float = 460.0
 @export var throw_windup: float = 0.35
 
+const BOSS_FAN_SPREAD: float = 0.28  # radians between projectiles
+
 
 func _determine_next_state() -> State:
 	if _is_attacking:
@@ -45,10 +47,19 @@ func _attack_hitbox_on(attack_dir: Vector2) -> void:
 	await get_tree().create_timer(throw_windup).timeout
 	if not is_instance_valid(self) or state == State.DEAD:
 		return
-	var projectile := PROJECTILE_SCENE.instantiate() as Area2D
-	projectile.setup(attack_dir, projectile_speed, attack_damage)
+	# Normal goblin: 1 projectile. Goblin Chief: a fan of 3, 5 when enraged.
+	var count := 1
+	if is_mini_boss:
+		count = 5 if _enraged else 3
 	var parent: Node = _get_effects_node()
 	if parent == null:
 		parent = get_parent()
-	parent.add_child(projectile)
-	projectile.global_position = global_position + Vector2(0.0, -28.0) + attack_dir * 30.0
+	var volley := {}
+	for i in count:
+		var angle := (i - (count - 1) * 0.5) * BOSS_FAN_SPREAD
+		var dir := attack_dir.rotated(angle)
+		var projectile := PROJECTILE_SCENE.instantiate() as Area2D
+		projectile.setup(dir, projectile_speed, attack_damage)
+		projectile.volley = volley
+		parent.add_child(projectile)
+		projectile.global_position = global_position + Vector2(0.0, -28.0) * scale.y + dir * 30.0
