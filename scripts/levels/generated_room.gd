@@ -25,6 +25,15 @@ const MIN_ENEMY_SPACING: float = 90.0
 const TURRET_CHANCE: float = 0.4  # floor 2+, rooms with pillars
 const LOCKED_DIM: float = 0.45
 
+# Mini-boss: the last generated room of each floor. One champion per floor,
+# a champion version of an enemy the player already knows.
+const BOSS_FONT: FontFile = preload("res://UI/PirataOne-Regular.ttf")
+const MINI_BOSSES: Array = [
+	{"title": "Goblin Chief", "scene": "goblin", "hp": 750, "dmg": 1.4},
+	{"title": "Lizard Brute", "scene": "lizard", "hp": 1100, "dmg": 1.5},
+	{"title": "Warrior Champion", "scene": "warrior", "hp": 1500, "dmg": 1.6},
+]
+
 @onready var player: CharacterBody2D = $Player
 @onready var enemies_node: Node2D = $Enemies
 
@@ -34,6 +43,9 @@ var _enemies_left: int = 0
 var _exit_open: bool = false
 var _door_area: Area2D
 var _spawn_points: Array[Vector2] = []
+var _boss: CharacterBody2D
+var _boss_bar: ProgressBar
+var _boss_ui: CanvasLayer
 
 
 func _ready() -> void:
@@ -48,7 +60,13 @@ func _ready() -> void:
 	_set_exit_open(false)
 	_spawn_turrets()
 	_spawn_enemies()
+	if is_boss_room():
+		_spawn_boss()
 	_emit_objective.call_deferred()
+
+
+func is_boss_room() -> bool:
+	return RunState.room_index == RunState.ROOMS_PER_FLOOR
 
 
 func _send_tiles_to_back() -> void:
@@ -101,6 +119,8 @@ func _spawn_enemies() -> void:
 	var floor_i: int = RunState.floor_index
 	var room_i: int = RunState.room_index
 	var count := 3 + floor_i + (room_i - 1)
+	if is_boss_room():
+		count = 1 + floor_i  # the champion is the main fight
 	var weights: Array = ENEMY_WEIGHTS[clampi(floor_i - 1, 0, ENEMY_WEIGHTS.size() - 1)]
 	var hp_mult := 1.0 + 0.15 * (floor_i - 1) + 0.05 * (room_i - 1)
 	var dmg_mult := 1.0 + 0.10 * (floor_i - 1)
@@ -167,14 +187,101 @@ func _spawn_turrets() -> void:
 	turret.global_position = to_global(RoomBuilder.pillar_center(p))
 
 
+func _spawn_boss() -> void:
+	var def: Dictionary = MINI_BOSSES[clampi(RunState.floor_index - 1, 0, MINI_BOSSES.size() - 1)]
+	var scene: PackedScene = {"goblin": GOBLIN, "lizard": LIZARD, "warrior": WARRIOR}[def.scene]
+	_boss = scene.instantiate() as CharacterBody2D
+	_boss.collision_mask |= 1
+	enemies_node.add_child(_boss)
+	# Top centre, below the door: the far side of the room from the player.
+	var size: Vector2i = layout.size
+	var spot := Vector2(size.x * 0.5, 7.0) * RoomBuilder.TILE
+	# Scattered pillars can sit there; step sideways/down until the body fits.
+	for i in 24:
+		var candidate := spot + Vector2((i % 2 * 2 - 1) * (i / 2) * 48.0, (i / 8) * 64.0)
+		if RoomBuilder.body_fits(candidate, size, layout.pillars):
+			spot = candidate
+			break
+	_boss.global_position = to_global(spot)
+	_boss.spawn_point = _boss.global_position
+	# Same floor damage scaling as normal enemies, then the champion multiplier
+	# (make_mini_boss sets HP directly, so the HP part of scale_stats is unused).
+	_boss.scale_stats(1.0, 1.0 + 0.10 * (RunState.floor_index - 1))
+	_boss.make_mini_boss(def.title, def.hp, def.dmg)
+	# _on_boss_died first: it clears _boss, so the objective update that
+	# _on_enemy_died sends already counts the remaining adds.
+	_boss.died.connect(_on_boss_died)
+	_boss.died.connect(_on_enemy_died)
+	_enemies_left += 1
+	_build_boss_bar(def.title)
+	Juice.text_popup.call_deferred(_boss.global_position + Vector2(0, -40), def.title, Color(1.0, 0.7, 0.2))
+
+
+func _build_boss_bar(title: String) -> void:
+	_boss_ui = CanvasLayer.new()
+	_boss_ui.layer = 5
+	add_child(_boss_ui)
+	var box := VBoxContainer.new()
+	# Bottom centre: the top of the screen holds the HUD objective and kill counter.
+	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	box.offset_left = -360
+	box.offset_right = 360
+	box.offset_top = -110
+	box.offset_bottom = -30
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_ui.add_child(box)
+
+	var name_label := Label.new()
+	name_label.text = title
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_override("font", BOSS_FONT)
+	name_label.add_theme_font_size_override("font_size", 40)
+	name_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
+	name_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	name_label.add_theme_constant_override("outline_size", 8)
+	box.add_child(name_label)
+
+	_boss_bar = ProgressBar.new()
+	_boss_bar.custom_minimum_size = Vector2(720, 22)
+	_boss_bar.show_percentage = false
+	_boss_bar.max_value = _boss.max_hitpoints
+	_boss_bar.value = _boss.hitpoints
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.08, 0.05, 0.05, 0.9)
+	bg.border_color = Color(0.0, 0.0, 0.0)
+	bg.set_border_width_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.75, 0.12, 0.1)
+	_boss_bar.add_theme_stylebox_override("background", bg)
+	_boss_bar.add_theme_stylebox_override("fill", fill)
+	box.add_child(_boss_bar)
+	_boss.enraged.connect(func() -> void: fill.bg_color = Color(1.0, 0.35, 0.1))
+
+
+func _process(_delta: float) -> void:
+	if _boss_bar and is_instance_valid(_boss):
+		_boss_bar.value = _boss.hitpoints
+
+
+func _on_boss_died(_pos: Vector2) -> void:
+	RunState.bonus_pick = true  # the upgrade pick for this room is rare+
+	if is_instance_valid(_boss_ui):
+		_boss_ui.queue_free()
+	_boss_bar = null
+	_boss = null  # still a valid node until freed (the Brute plays a death anim)
+
+
 func _emit_objective() -> void:
+	if is_instance_valid(_boss):
+		objective_changed.emit("%s — Defeat the %s" % [RunState.room_label(), _boss.boss_title])
+		return
 	objective_changed.emit("%s — Defeat all enemies (%d left)" % [RunState.room_label(), _enemies_left])
 
 
 func _on_enemy_died(_pos: Vector2) -> void:
 	_enemies_left = maxi(_enemies_left - 1, 0)
 	if _enemies_left > 0:
-		objective_changed.emit("%s — Defeat all enemies (%d left)" % [RunState.room_label(), _enemies_left])
+		_emit_objective()
 		return
 	_set_exit_open(true)
 	objective_changed.emit("%s — Room cleared! Take the exit" % RunState.room_label())

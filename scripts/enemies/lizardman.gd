@@ -22,6 +22,8 @@ enum Charge { NONE, WINDUP, CHARGING, STUNNED }
 @export var stun_time: float = 0.8
 
 const WALL_MASK: int = 1
+const BODY_RADIUS: float = 26.0           # matches the CollisionShape2D in Lizardman.tscn
+const BODY_OFFSET: Vector2 = Vector2(0, -26)
 const WARNING_COLOR: Color = Color(1.0, 0.2, 0.1, 0.35)
 const STUN_TINT: Color = Color(0.6, 0.7, 1.0)
 
@@ -43,6 +45,21 @@ func _ready() -> void:
 
 func _visual() -> Node2D:
 	return _sprite
+
+
+func make_mini_boss(title: String, target_hp: int, damage_mult: float, scale_factor: float = 1.5) -> void:
+	super.make_mini_boss(title, target_hp, damage_mult, scale_factor)
+	charge_cooldown = 2.2
+	charge_windup = 0.5
+	charge_speed *= 1.15
+	stun_time = 0.9  # still a clear punish window after each charge
+
+
+func _enrage() -> void:
+	super._enrage()
+	charge_cooldown = 1.3
+	charge_windup = 0.42
+	stun_time = 0.7
 
 
 func _physics_process(delta: float) -> void:
@@ -85,10 +102,30 @@ func _wall_distance(dir: Vector2) -> float:
 	return global_position.distance_to(hit.position)
 
 
+func _charge_length(dir: Vector2) -> float:
+	# Sweep the actual body circle (scaled for the Brute) along the charge so a
+	# charge that grazes a pillar corner stops before the body overlaps it.
+	var body_shape := CircleShape2D.new()
+	body_shape.radius = BODY_RADIUS * scale.x
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = body_shape
+	params.transform = Transform2D(0.0, global_position + BODY_OFFSET * scale.y)
+	params.motion = dir * charge_distance
+	params.collision_mask = WALL_MASK
+	var exclude: Array[RID] = [get_rid()]
+	var target_player := _get_player()
+	if target_player:
+		exclude.append(target_player.get_rid())
+	params.exclude = exclude
+	var result := get_world_2d().direct_space_state.cast_motion(params)
+	var safe := result[0] if result.size() > 0 else 1.0
+	return maxf(safe * charge_distance - 6.0, 0.0)
+
+
 func _begin_charge() -> void:
 	var target_player := _get_player()
 	_charge_dir = (target_player.global_position - global_position).normalized()
-	var length := maxf(_wall_distance(_charge_dir) - 40.0, 0.0)
+	var length := _charge_length(_charge_dir)
 	_charge = Charge.WINDUP
 	_charge_time_left = charge_windup
 	_charge_hit_landed = false
@@ -98,10 +135,13 @@ func _begin_charge() -> void:
 	_sprite.modulate = Color(1.5, 0.8, 0.6)
 
 	_warning_line = Line2D.new()
-	_warning_line.width = 44.0
+	# The line is our child, so undo our scale (mini-bosses are 1.5x) to
+	# keep it matching the real charge path in world space.
+	var inv_scale := 1.0 / maxf(scale.x, 0.01)
+	_warning_line.width = 44.0 * inv_scale
 	_warning_line.default_color = WARNING_COLOR
 	_warning_line.z_index = -1
-	_warning_line.points = PackedVector2Array([Vector2.ZERO, _charge_dir * length])
+	_warning_line.points = PackedVector2Array([Vector2.ZERO, _charge_dir * length * inv_scale])
 	_warning_line.modulate.a = 0.0
 	add_child(_warning_line)
 	_warning_line.create_tween().tween_property(_warning_line, "modulate:a", 1.0, charge_windup * 0.6)

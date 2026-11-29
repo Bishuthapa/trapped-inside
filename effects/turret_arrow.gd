@@ -4,6 +4,9 @@ var _direction: Vector2 = Vector2.RIGHT
 var _speed: float = 480.0
 var _damage: int = 45
 var _hit: bool = false
+# Projectiles thrown together (e.g. the Goblin Chief's fan) share one dict so
+# the volley damages the player at most once, even point-blank.
+var volley: Dictionary = {}
 
 const LIFETIME: float = 4.0
 
@@ -38,6 +41,10 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 
 	_hit = true
+	if volley.get("hit", false):
+		queue_free()
+		return
+	volley["hit"] = true
 	owner_node.take_damage(_damage, global_position)
 	queue_free()
 

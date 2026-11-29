@@ -43,6 +43,7 @@ var rng := RandomNumberGenerator.new()
 var picked: Array[String] = []
 var mods: Dictionary = DEFAULT_MODS.duplicate()
 var floor_index: int = 1
+var bonus_pick: bool = false  # next upgrade pick offers rare+ only (mini-boss reward)
 var room_index: int = 1  # 1..ROOMS_PER_FLOOR = generated rooms, ROOMS_PER_FLOOR + 1 = finale
 
 
@@ -58,7 +59,25 @@ func start_run(p_seed: int = -1) -> void:
 	mods = DEFAULT_MODS.duplicate()
 	floor_index = 1
 	room_index = 1
+	bonus_pick = false
+	_apply_debug_start()
 	upgrades_changed.emit()
+
+
+func _apply_debug_start() -> void:
+	# Playtesting shortcut, debug builds only: run the game with
+	#   godot --path . -- --start-room=2.3
+	# and every new game starts at floor 2, room 3. Rooms 1-3 only: the run
+	# always opens in a generated room, so finales are reached by playing.
+	if not OS.is_debug_build():
+		return
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--start-room="):
+			continue
+		var parts := arg.trim_prefix("--start-room=").split(".")
+		if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+			floor_index = clampi(parts[0].to_int(), 1, FLOOR_COUNT)
+			room_index = clampi(parts[1].to_int(), 1, ROOMS_PER_FLOOR)
 
 
 # --- Room progression --------------------------------------------------------
@@ -96,6 +115,8 @@ func room_seed() -> int:
 func room_label() -> String:
 	if is_finale():
 		return "Floor %d — %s" % [floor_index, FINALE_NAMES[clampi(floor_index - 1, 0, FINALE_NAMES.size() - 1)]]
+	if room_index == ROOMS_PER_FLOOR:
+		return "Floor %d · Champion" % floor_index
 	return "Floor %d · Room %d/%d" % [floor_index, room_index, ROOMS_PER_FLOOR]
 
 
@@ -113,10 +134,10 @@ func is_available(u: UpgradeData) -> bool:
 	return true
 
 
-func roll_choices(count: int = CHOICES_PER_PICK, exclude: Array[String] = []) -> Array[UpgradeData]:
+func roll_choices(count: int = CHOICES_PER_PICK, exclude: Array[String] = [], min_rarity: int = UpgradeData.Rarity.COMMON) -> Array[UpgradeData]:
 	var pool: Array[UpgradeData] = []
 	for u in UpgradeCatalog.all():
-		if is_available(u) and u.id not in exclude:
+		if is_available(u) and u.id not in exclude and u.rarity >= min_rarity:
 			pool.append(u)
 	var result: Array[UpgradeData] = []
 	while result.size() < count and not pool.is_empty():
