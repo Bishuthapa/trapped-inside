@@ -13,6 +13,7 @@ const SAVE_VERSION: int = 1
 const DEFAULT_SETTINGS: Dictionary = {
 	"screen_shake": true,
 	"hitstop": true,
+	"skin": "",  # equipped player skin id ("" = classic blue)
 }
 
 const DEFAULT_STATS: Dictionary = {

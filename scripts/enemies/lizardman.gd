@@ -49,6 +49,7 @@ func _visual() -> Node2D:
 
 func _setup_visuals() -> void:
 	# The Lizardman sheet already has a drop shadow baked in.
+	add_to_group("enemies")
 	Visuals.give_flash_material(_sprite)
 
 

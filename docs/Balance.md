@@ -33,6 +33,8 @@ Level 3 waves use × (1 + 0.12 per wave).
 | L2 boss (warrior) | | — | 736 | ~10 (3 combos) | 33 | 6 |
 | L3 boss (warrior) | | 1340 | — | ~17 (6 combos) | 75 | 3 |
 | Spear turret | hazard | | | | 40 | 5 |
+| Shield Knight | blocks frontal hits, turns 2.4 rad/s | 320 | 368 | must flank or guard-break (heavy hit = half damage + 2.5 s stagger) | 38 | 6 |
+| Goblin Shaman | kites, homing orb, heals allies +35 / 5 s in 280 px | 120 | 138 | 2 | 18 (orb) | 12 |
 
 ### Mini-bosses (3rd generated room of each floor)
 
