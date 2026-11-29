@@ -42,6 +42,14 @@ var _knockback_time: float = 0.0
 var animation_playback: AnimationNodeStateMachinePlayback = null
 
 signal died(pos: Vector2)
+signal enraged()
+
+# Mini-boss (generated rooms): set up by make_mini_boss().
+const ENRAGE_HP_RATIO: float = 0.5
+const ENRAGE_TINT: Color = Color(1.5, 0.7, 0.7)
+var is_mini_boss: bool = false
+var boss_title: String = ""
+var _enraged: bool = false
 
 func _ready() -> void:
 	# AnimationTree only exists on the Sprite2D-based enemies (Warrior/Goblin);
@@ -104,6 +112,37 @@ func configure_as_boss(extra_hp: int = 400, scale_factor: float = 1.3, extra_dam
 	scale = Vector2.ONE * scale_factor
 	attack_damage += extra_damage
 	is_large_enemy = true
+
+
+func make_mini_boss(title: String, target_hp: int, damage_mult: float, scale_factor: float = 1.5) -> void:
+	# A champion version of this enemy. Call after scale_stats(); sets HP
+	# directly so boss length doesn't depend on the floor's normal scaling.
+	is_mini_boss = true
+	boss_title = title
+	max_hitpoints = target_hp
+	hitpoints = max_hitpoints
+	attack_damage = int(round(attack_damage * damage_mult))
+	scale = Vector2.ONE * scale_factor
+	is_large_enemy = true
+	knockback_force *= 0.35  # hard to shove around
+	heart_drop_chance = 1.0
+	aggro_range = 100000.0
+	health_bar.visible = false  # the room shows a big boss bar instead
+	health_bar.max_value = max_hitpoints
+	health_bar.value = hitpoints
+
+
+func _enrage() -> void:
+	# Half health: faster swings and movement, red tint. Subclasses extend.
+	_enraged = true
+	attack_speed *= 0.65
+	speed = int(speed * 1.25)
+	var visual := _visual()
+	if visual:
+		visual.self_modulate = ENRAGE_TINT
+	Juice.text_popup(global_position, "Enraged!", Color(1.0, 0.35, 0.3))
+	Sfx.play("hit_large", global_position)
+	enraged.emit()
 
 
 func _physics_process(_delta: float) -> void:
@@ -266,6 +305,9 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 	_flash_hit()
 	if hitpoints <= 0:
 		death()
+		return
+	if is_mini_boss and not _enraged and hitpoints <= max_hitpoints * ENRAGE_HP_RATIO:
+		_enrage()
 
 
 func boost_knockback(mult: float) -> void:
