@@ -6,11 +6,14 @@ const LOW_HP_RATIO: float = 0.3
 @onready var _player_data: PlayerDataService = get_node("/root/PlayerData")
 
 var _vignette: ColorRect
+var _bones_label: Label
+var _upgrades_label: Label
 var _vignette_tween: Tween
 
 
 func _ready() -> void:
 	_build_low_hp_vignette()
+	_build_run_info()
 	_player_data.lives_changed.connect(update_lives)
 	_player_data.hp_changed.connect(_on_player_data_hp_changed)
 	_player_data.kills_changed.connect(update_kills)
@@ -25,6 +28,39 @@ func _ready() -> void:
 func update_kills(total: int) -> void:
 	if has_node("%KillCounter"):
 		%KillCounter.text = "Enemies slain: %d" % total
+
+
+func _build_run_info() -> void:
+	# Under the kill counter: bones this run and the upgrades picked so far.
+	var font: Font = %KillCounter.get_theme_font("font")
+	_bones_label = Label.new()
+	_bones_label.position = %KillCounter.position + Vector2(0, 44)
+	_bones_label.add_theme_font_override("font", font)
+	_bones_label.add_theme_font_size_override("font_size", 30)
+	_bones_label.add_theme_color_override("font_color", Color(0.96, 0.93, 0.84))
+	_bones_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_bones_label.add_theme_constant_override("outline_size", 6)
+	add_child(_bones_label)
+	_upgrades_label = Label.new()
+	_upgrades_label.position = %KillCounter.position + Vector2(0, 84)
+	_upgrades_label.add_theme_font_override("font", font)
+	_upgrades_label.add_theme_font_size_override("font_size", 22)
+	_upgrades_label.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	_upgrades_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_upgrades_label.add_theme_constant_override("outline_size", 5)
+	add_child(_upgrades_label)
+	RunState.bones_changed.connect(_on_bones_changed)
+	RunState.upgrades_changed.connect(_on_upgrades_changed)
+	_on_bones_changed(RunState.bones_this_run)
+	_on_upgrades_changed()
+
+
+func _on_bones_changed(total: int) -> void:
+	_bones_label.text = "Bones: %d" % total
+
+
+func _on_upgrades_changed() -> void:
+	_upgrades_label.text = "\n".join(RunState.picked_titles())
 
 
 func _build_low_hp_vignette() -> void:

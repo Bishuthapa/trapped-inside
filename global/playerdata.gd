@@ -101,7 +101,8 @@ func lose_life() -> bool:
 func increase_max_hp(amount: int) -> void:
 	# Upgrade: raise the cap and heal by the same amount.
 	max_hp += amount
-	hitpoints = mini(hitpoints + amount, max_hp)
+	# Negative amounts (Glass Cannon) lower the cap but never kill outright.
+	hitpoints = clampi(hitpoints + amount, 1, max_hp)
 	hp_changed.emit(hitpoints, max_hp)
 
 

@@ -25,6 +25,7 @@ enum State {
 @export var is_large_enemy: bool = false
 
 const HEART_PICKUP_SCENE: PackedScene = preload("res://effects/heart_pickup.tscn")
+const BONE_PICKUP_SCRIPT: Script = preload("res://effects/bone_pickup.gd")
 
 var state: State = State.IDLE
 var previous_state: State = State.IDLE
@@ -368,11 +369,32 @@ func death() -> void:
 		effects.add_child(death_scene)
 		death_scene.global_position = death_pos + Vector2(0.0, -32.0)
 		_maybe_drop_heart(effects, death_pos)
+		_drop_bones(effects, death_pos)
 	else:
 		push_warning("Effects node not found; could not spawn enemy death VFX.")
 
 	_trigger_kill_hitstop()
 	queue_free()
+
+
+func _bone_value() -> int:
+	if is_mini_boss:
+		return 12 + 6 * RunState.floor_index
+	if is_large_enemy:
+		return 6  # hand-made level bosses
+	return randi_range(1, 2) + (RunState.floor_index - 1)
+
+
+func _drop_bones(effects: Node2D, drop_pos: Vector2) -> void:
+	# Several pickups for big rewards so the burst reads as "lots of bones".
+	var total := _bone_value()
+	var pieces := clampi(total / 4 + 1, 1, 6)
+	for i in pieces:
+		var bone := Node2D.new()
+		bone.set_script(BONE_PICKUP_SCRIPT)
+		bone.value = total / pieces + (1 if i < total % pieces else 0)
+		bone.global_position = drop_pos + Vector2(randf_range(-12, 12), -16)
+		effects.call_deferred("add_child", bone)
 
 
 func _maybe_drop_heart(effects: Node2D, drop_pos: Vector2) -> void:

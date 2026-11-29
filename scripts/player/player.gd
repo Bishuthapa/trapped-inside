@@ -70,6 +70,7 @@ var _attack_buffered: bool = false
 var _swing_hit_targets: Array[Node] = []
 var _empowered_time_left: float = 0.0
 var _perfect_dodge_used: bool = false
+var _dash_hit_targets: Array[Node] = []
 
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var animation_playback: AnimationNodeStateMachinePlayback = $AnimationTree["parameters/playback"]
@@ -148,6 +149,8 @@ func _process_knockback(delta: float) -> void:
 func _process_dash(delta: float) -> void:
 	velocity = _dash_direction * dash_speed
 	move_and_slide()
+	if RunState.mod("dash_damage") > 0.0:
+		_dash_strike()
 	_dash_time_left -= delta
 	if _dash_time_left <= 0.0:
 		_end_dash()
@@ -232,6 +235,7 @@ func _start_dash(direction: Vector2) -> void:
 	_is_dashing = true
 	_invulnerable = true
 	_perfect_dodge_used = false
+	_dash_hit_targets.clear()
 	_dash_direction = direction
 	_dash_time_left = dash_duration
 
@@ -239,6 +243,28 @@ func _start_dash(direction: Vector2) -> void:
 		$Sprite2D.flip_h = true
 	elif direction.x > 0:
 		$Sprite2D.flip_h = false
+
+
+func _dash_strike() -> void:
+	# Thunder Dash: hurt every enemy hurtbox (layer 16) the dash passes, once each.
+	var shape := CircleShape2D.new()
+	shape.radius = 38.0
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = shape
+	params.transform = Transform2D(0.0, global_position + Vector2(0, -30))
+	params.collision_mask = 16
+	params.collide_with_areas = true
+	params.collide_with_bodies = false
+	var dmg := int(RunState.mod("dash_damage") * RunState.mod("damage_mult"))
+	for hit in get_world_2d().direct_space_state.intersect_shape(params, 16):
+		var area := hit.collider as Area2D
+		var target := area.owner if area else null
+		if target == null or target in _dash_hit_targets or not target.has_method("take_damage"):
+			continue
+		_dash_hit_targets.append(target)
+		target.take_damage(dmg, global_position)
+		Juice.damage_number((target as Node2D).global_position, dmg, Juice.COLOR_CRIT, true)
+		Juice.hit_burst((target as Node2D).global_position, _dash_direction, Color(0.6, 0.85, 1.0), 12)
 
 
 func _end_dash() -> void:
@@ -510,6 +536,9 @@ func _on_hit_box_area_entered(area: Area2D) -> void:
 
 	var target_pos: Vector2 = (target as Node2D).global_position if target is Node2D else global_position
 	target.take_damage(dmg, global_position)
+	var steal := int(dmg * RunState.mod("lifesteal"))
+	if steal > 0:
+		_player_data.heal(steal)
 	if finisher and is_instance_valid(target) and target.has_method("boost_knockback"):
 		target.boost_knockback(FINISHER_KNOCKBACK_MULT)
 

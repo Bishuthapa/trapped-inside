@@ -99,7 +99,9 @@ daily-seed mode is possible later.
 - [ ] HUD list of current upgrades
 
 ### M3 — Meta + identity
-- [ ] Hub cell scene, bones currency, unlock shop
+- [x] Bones currency (drops from every kill, champions drop more, +50 for a win; banked when a run ends any way)
+- [x] Camp shop in the main menu: Thick Hide I–III, Lucky Coin, Head Start, Bone Collector, Forbidden Arsenal (3 new upgrades)
+- [x] HUD shows bones and current upgrades
 - [ ] Short intro story (knight in a cage) + escape ending
 - [ ] Lighting (torches with `PointLight2D`), ambient audio, footsteps
 - [ ] Title screen polish
