@@ -92,7 +92,7 @@ func _update_music() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_loading:
+	if _is_loading or _completing:
 		return
 	if _game_over_ui and is_instance_valid(_game_over_ui):
 		return

@@ -166,15 +166,21 @@ func _summon(enemy: Node2D, delay: float) -> void:
 		circle.set("color", Color(0.75, 0.45, 1.0))
 	add_child(circle)
 	circle.global_position = enemy.global_position
+	# Bind the instance id, not the node: if the enemy is freed first (killed,
+	# or the room unloads) a captured node reference would log an error.
 	var timer := get_tree().create_timer(SUMMON_TIME + delay, false)
-	timer.timeout.connect(func() -> void:
-		if not is_instance_valid(enemy):
-			return
-		enemy.visible = true
-		enemy.process_mode = Node.PROCESS_MODE_INHERIT
-		enemy.scale = final_scale * 0.3
-		enemy.create_tween().tween_property(enemy, "scale", final_scale, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Juice.dust_puff(enemy.global_position, 8))
+	timer.timeout.connect(_appear.bind(enemy.get_instance_id(), final_scale))
+
+
+func _appear(enemy_id: int, final_scale: Vector2) -> void:
+	var enemy := instance_from_id(enemy_id) as Node2D
+	if enemy == null or not is_instance_valid(enemy):
+		return
+	enemy.visible = true
+	enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	enemy.scale = final_scale * 0.3
+	enemy.create_tween().tween_property(enemy, "scale", final_scale, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Juice.dust_puff(enemy.global_position, 8)
 
 
 func _pick_enemy(weights: Array) -> PackedScene:
