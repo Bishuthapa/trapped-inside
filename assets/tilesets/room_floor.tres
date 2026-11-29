@@ -1,0 +1,13 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tilesets/mainlevbuild.png" id="1_km577"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yplew"]
+texture = ExtResource("1_km577")
+52:17/0 = 0
+53:18/0 = 0
+53:17/0 = 0
+52:18/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_yplew")
