@@ -15,13 +15,23 @@ var _rerolls_left: int = RunState.REROLLS_PER_PICK
 var _cards_box: HBoxContainer
 var _reroll_button: Button
 var _done: bool = false
+var _min_rarity: int = UpgradeData.Rarity.COMMON
+var _bonus: bool = false
 
 
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Mini-boss reward: this pick offers only rare and legendary upgrades,
+	# unless those are all taken, in which case it falls back to a normal pick.
+	_bonus = RunState.bonus_pick
+	RunState.bonus_pick = false
+	if _bonus:
+		_min_rarity = UpgradeData.Rarity.RARE
+		if RunState.roll_choices(1, [], _min_rarity).is_empty():
+			_min_rarity = UpgradeData.Rarity.COMMON
 	_build_frame()
-	_choices = RunState.roll_choices()
+	_choices = RunState.roll_choices(RunState.CHOICES_PER_PICK, [], _min_rarity)
 	if _choices.is_empty():
 		# Every upgrade is maxed out: nothing to pick.
 		_finish.call_deferred(null)
@@ -44,8 +54,12 @@ func _build_frame() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(column)
 
-	column.add_child(_label("Room cleared", 64, Color(1.0, 0.85, 0.55)))
-	column.add_child(_label("Choose an upgrade", 34, Color(0.9, 0.9, 0.9)))
+	if _bonus:
+		column.add_child(_label("Champion defeated", 64, Color(1.0, 0.7, 0.2)))
+		column.add_child(_label("Choose a rare reward", 34, Color(0.4, 0.75, 1.0)))
+	else:
+		column.add_child(_label("Room cleared", 64, Color(1.0, 0.85, 0.55)))
+		column.add_child(_label("Choose an upgrade", 34, Color(0.9, 0.9, 0.9)))
 
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override("separation", 32)
@@ -150,7 +164,7 @@ func _reroll() -> void:
 	var current: Array[String] = []
 	for u in _choices:
 		current.append(u.id)
-	var fresh := RunState.roll_choices(RunState.CHOICES_PER_PICK, current)
+	var fresh := RunState.roll_choices(RunState.CHOICES_PER_PICK, current, _min_rarity)
 	if fresh.is_empty():
 		return  # nothing else left to offer; keep the current cards
 	_rerolls_left -= 1

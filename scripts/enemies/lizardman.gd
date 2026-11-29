@@ -45,6 +45,21 @@ func _visual() -> Node2D:
 	return _sprite
 
 
+func make_mini_boss(title: String, target_hp: int, damage_mult: float, scale_factor: float = 1.5) -> void:
+	super.make_mini_boss(title, target_hp, damage_mult, scale_factor)
+	charge_cooldown = 2.2
+	charge_windup = 0.5
+	charge_speed *= 1.15
+	stun_time = 0.9  # still a clear punish window after each charge
+
+
+func _enrage() -> void:
+	super._enrage()
+	charge_cooldown = 1.3
+	charge_windup = 0.42
+	stun_time = 0.7
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -98,10 +113,13 @@ func _begin_charge() -> void:
 	_sprite.modulate = Color(1.5, 0.8, 0.6)
 
 	_warning_line = Line2D.new()
-	_warning_line.width = 44.0
+	# The line is our child, so undo our scale (mini-bosses are 1.5x) to
+	# keep it matching the real charge path in world space.
+	var inv_scale := 1.0 / maxf(scale.x, 0.01)
+	_warning_line.width = 44.0 * inv_scale
 	_warning_line.default_color = WARNING_COLOR
 	_warning_line.z_index = -1
-	_warning_line.points = PackedVector2Array([Vector2.ZERO, _charge_dir * length])
+	_warning_line.points = PackedVector2Array([Vector2.ZERO, _charge_dir * length * inv_scale])
 	_warning_line.modulate.a = 0.0
 	add_child(_warning_line)
 	_warning_line.create_tween().tween_property(_warning_line, "modulate:a", 1.0, charge_windup * 0.6)
