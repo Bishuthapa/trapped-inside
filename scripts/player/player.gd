@@ -71,6 +71,11 @@ var _swing_hit_targets: Array[Node] = []
 var _empowered_time_left: float = 0.0
 var _perfect_dodge_used: bool = false
 var _dash_hit_targets: Array[Node] = []
+var _afterimage_timer: float = 0.0
+var _footstep_timer: float = 0.0
+
+const CAMERA_LEAD: float = 56.0  # px the camera leans towards where you move
+const FOOTSTEP_INTERVAL: float = 0.24
 
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var animation_playback: AnimationNodeStateMachinePlayback = $AnimationTree["parameters/playback"]
@@ -79,6 +84,7 @@ var _dash_hit_targets: Array[Node] = []
 
 func _ready() -> void:
 	spawn_position = global_position
+	_setup_visuals()
 	hitpoint_max = _player_data.max_hp
 	sync_from_player_data()
 	animation_tree.active = true
@@ -86,6 +92,42 @@ func _ready() -> void:
 		_player_data.hp_changed.connect(_on_player_data_hp_changed)
 	attack_cooldown_changed.emit(1.0)
 	dash_cooldown_changed.emit(1.0)
+
+
+func _setup_visuals() -> void:
+	Visuals.give_flash_material($Sprite2D)
+	Visuals.add_shadow(self, 46.0, 14.0, -2.0)
+	# A soft light that follows the knight, so the darkest corners stay readable.
+	Visuals.add_light(self, Vector2(0, -30), Color(0.95, 0.9, 1.0), 300.0, 0.75)
+	var cam := $Camera2D as Camera2D
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 7.0
+	_add_dust_motes()
+
+
+func _add_dust_motes() -> void:
+	# Slow specks drifting in the air around the player (world space).
+	var motes := CPUParticles2D.new()
+	motes.name = "DustMotes"
+	motes.local_coords = false
+	motes.amount = 40
+	motes.lifetime = 7.0
+	motes.preprocess = 7.0
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = Vector2(950, 520)
+	motes.direction = Vector2(0.3, -1.0)
+	motes.spread = 60.0
+	motes.gravity = Vector2.ZERO
+	motes.initial_velocity_min = 4.0
+	motes.initial_velocity_max = 14.0
+	motes.scale_amount_min = 1.0
+	motes.scale_amount_max = 2.5
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	fade.colors = PackedColorArray([Color(1, 0.95, 0.85, 0.0), Color(1, 0.95, 0.85, 0.35), Color(1, 0.95, 0.85, 0.0)])
+	motes.color_ramp = fade
+	motes.z_index = 40
+	add_child(motes)
 
 
 func sync_from_player_data() -> void:
@@ -149,6 +191,10 @@ func _process_knockback(delta: float) -> void:
 func _process_dash(delta: float) -> void:
 	velocity = _dash_direction * dash_speed
 	move_and_slide()
+	_afterimage_timer -= delta
+	if _afterimage_timer <= 0.0:
+		_afterimage_timer = 0.03
+		Juice.afterimage($Sprite2D)
 	if RunState.mod("dash_damage") > 0.0:
 		_dash_strike()
 	_dash_time_left -= delta
@@ -190,6 +236,12 @@ func movement_loop() -> void:
 	var motion: Vector2 = move_direction * speed * RunState.mod("move_speed_mult")
 	velocity = motion
 	move_and_slide()
+	_update_camera_lead()
+	if motion != Vector2.ZERO:
+		_footstep_timer -= get_physics_process_delta_time()
+		if _footstep_timer <= 0.0:
+			_footstep_timer = FOOTSTEP_INTERVAL
+			Juice.dust_puff(global_position + Vector2(randf_range(-6, 6), 0), 3)
 
 	if state in [State.IDLE, State.RUN]:
 		if move_direction.x < 0:
@@ -236,6 +288,8 @@ func _start_dash(direction: Vector2) -> void:
 	_invulnerable = true
 	_perfect_dodge_used = false
 	_dash_hit_targets.clear()
+	_afterimage_timer = 0.0
+	Juice.dust_puff(global_position, 7)
 	_dash_direction = direction
 	_dash_time_left = dash_duration
 
@@ -312,6 +366,7 @@ func _start_swing() -> void:
 
 	# Small step into the swing; bigger on the finisher.
 	move_and_collide(attack_dir * COMBO_LUNGE[_combo_step])
+	_squash(1.12 if _is_finisher() else 1.06)
 	Sfx.play("sword_swing")
 
 
@@ -362,6 +417,11 @@ func _dash_cooldown_total() -> float:
 
 func _is_finisher() -> bool:
 	return _combo_step == COMBO_TIME_SCALES.size() - 1
+
+
+func _update_camera_lead() -> void:
+	var cam := $Camera2D as Camera2D
+	cam.position = cam.position.lerp(move_direction * CAMERA_LEAD, 0.06)
 
 
 func _get_aim_direction() -> Vector2:
@@ -422,12 +482,15 @@ func _apply_knockback(source_pos: Vector2) -> void:
 
 
 func _flash_hurt() -> void:
-	var sprite := $Sprite2D
-	var original: Color = Color.WHITE
-	sprite.modulate = HURT_FLASH_COLOR
-	await get_tree().create_timer(0.1).timeout
-	if is_instance_valid(sprite):
-		sprite.modulate = original
+	Visuals.flash($Sprite2D, Color(1.0, 0.35, 0.3), 0.18)
+
+
+func _squash(amount: float) -> void:
+	# Stretch along the swing, then settle: sells the weight of each hit.
+	var sprite := $Sprite2D as Sprite2D
+	sprite.scale = Vector2(amount, 2.0 - amount)
+	var t := create_tween()
+	t.tween_property(sprite, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _shake_camera(strength: float = 6.0, duration: float = 0.18) -> void:
