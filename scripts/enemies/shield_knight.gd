@@ -14,6 +14,7 @@ const BLOCK_ARC_DOT: float = 0.1       # > 0 means "in front of the shield"
 const SHIELD_TINT_BROKEN: Color = Color(1.25, 1.1, 0.8)
 
 var last_hit_blocked: bool = false
+var last_damage_taken: int = 0  # what receive_hit actually dealt (0 if blocked)
 var _facing: Vector2 = Vector2.RIGHT
 var _guard_broken_left: float = 0.0
 
@@ -39,13 +40,15 @@ func _physics_process(delta: float) -> void:
 			var step := clampf(angle, -TURN_SPEED * delta, TURN_SPEED * delta)
 			_facing = _facing.rotated(step)
 	super._physics_process(delta)
-	# Face the shield direction, not the movement direction.
-	if state != State.DEAD:
+	# Face the shield direction, not the movement direction (but let an
+	# attack face where it swings).
+	if state != State.DEAD and not _is_attacking:
 		_visual().flip_h = _facing.x < 0.0
 
 
 func receive_hit(damage_taken: int, source_pos: Vector2, heavy: bool) -> void:
 	last_hit_blocked = false
+	last_damage_taken = 0
 	if state == State.DEAD:
 		return
 	var guarding := _guard_broken_left <= 0.0
@@ -53,11 +56,13 @@ func receive_hit(damage_taken: int, source_pos: Vector2, heavy: bool) -> void:
 	if guarding and from_front:
 		if heavy:
 			_break_guard()
-			take_damage(int(damage_taken * 0.5), source_pos)
+			last_damage_taken = int(damage_taken * 0.5)
+			take_damage(last_damage_taken, source_pos)
 			return
 		last_hit_blocked = true
 		_block_feedback(source_pos)
 		return
+	last_damage_taken = damage_taken
 	take_damage(damage_taken, source_pos)
 
 
