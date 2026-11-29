@@ -17,7 +17,7 @@
 
 ---
 
-## 🗡️ What is it?
+##  What is it?
 
 **Trapped Inside** is a fast top-down action game. Fight down through three dungeon floors of randomly generated rooms,
 read your enemies, dodge at the last second and land the heavy hit.
@@ -25,7 +25,7 @@ read your enemies, dodge at the last second and land the heavy hit.
 It started as a college project and is now being rebuilt into a **roguelite**:
 random rooms, upgrades after every fight, and a reason to run it one more time.
 
-## ✨ Features
+##  Features
 
 - **3-hit sword combo.** Two quick slashes and a heavy finisher that sends enemies flying.
 - **Perfect dodge.** Dash through an attack at the last moment: time slows, your
@@ -34,10 +34,10 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
 
   | Enemy | How it fights | How to beat it |
   |---|---|---|
-  | 🛡️ **Warrior** | Walks up and swings hard | Hit first, dash out, finish the combo |
-  | 🏹 **Goblin** | Keeps its distance and throws | Sidestep the throw, then close in |
-  | 🦎 **Lizardman** | Marks a red line, then charges | Dodge the charge and punish the stun |
-  | 🗿 **Spear turrets** | Fire spears from the pillars | Keep moving |
+  |  **Warrior** | Walks up and swings hard | Hit first, dash out, finish the combo |
+  |  **Goblin** | Keeps its distance and throws | Sidestep the throw, then close in |
+  |  **Lizardman** | Marks a red line, then charges | Dodge the charge and punish the stun |
+  |  **Spear turrets** | Fire spears from the pillars | Keep moving |
 
 - **Bosses** at the end of level 2 and level 3.
 - **Feedback:** damage numbers, hit sparks, screen shake and a short freeze on kills.
@@ -45,7 +45,7 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
 - **Saves your stats:** best time, wins, total kills and deepest level reached.
 - **Accessibility options:** turn off screen shake and the slow-motion effects.
 
-## 🎮 Controls
+##  Controls
 
 | Action | Keyboard / Mouse | Gamepad |
 |---|---|---|
@@ -55,10 +55,10 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
 | Dash / dodge | `Space` | `A` / `RB` |
 | Pause | `Esc` | `Start` |
 
-> 💡 **Tip:** dash *into* an attack, not away from it. The perfect dodge only
+>  **Tip:** dash *into* an attack, not away from it. The perfect dodge only
 > counts when you get hit during the start of the dash.
 
-## 🏰 The dungeon
+##  The dungeon
 
 Every run is **3 floors**. Each floor is **3 randomly generated rooms**, then a hand-built finale:
 
@@ -68,7 +68,7 @@ Every run is **3 floors**. Each floor is **3 randomly generated rooms**, then a 
 
 Clear a room, pick 1 of 3 upgrades, walk through the door. The run's seed decides the rooms and the upgrades on offer.
 
-## 🚀 Play it
+## Play it
 
 ### From source
 1. Install **[Godot 4.6](https://godotengine.org/download)**.
@@ -86,7 +86,7 @@ python -m http.server 8000
 ```
 Then open <http://localhost:8000>.
 
-## 🗺️ Roadmap
+## Roadmap
 
 The full plan is in [`docs/Roguelite-Plan.md`](docs/Roguelite-Plan.md).
 
@@ -97,7 +97,7 @@ The full plan is in [`docs/Roguelite-Plan.md`](docs/Roguelite-Plan.md).
 - [ ] **M3: Meta progression.** A hub cell, bones currency, unlocks, story intro and ending
 - [ ] **M4: Release.** Public playtests, itch.io launch
 
-## 🛠️ Under the hood
+## Under the hood
 
 | | |
 |---|---|
@@ -119,7 +119,7 @@ trapped-inside/
 **Balance numbers** for damage, HP and hits needed to kill each enemy are in
 [`docs/Balance.md`](docs/Balance.md). Change them there first, then in code.
 
-## 🤝 Contributing
+##  Contributing
 
 Ideas, bug reports and pull requests are welcome.
 
@@ -127,7 +127,7 @@ Ideas, bug reports and pull requests are welcome.
 2. Follow the [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) (`snake_case` functions and variables, `PascalCase` classes).
 3. Open a pull request that explains what changed and why.
 
-## 📜 License
+##  License
 
 No license has been chosen yet. Please contact the author before redistributing
 or using this project commercially.
