@@ -47,6 +47,11 @@ func _visual() -> Node2D:
 	return _sprite
 
 
+func _setup_visuals() -> void:
+	# The Lizardman sheet already has a drop shadow baked in.
+	Visuals.give_flash_material(_sprite)
+
+
 func make_mini_boss(title: String, target_hp: int, damage_mult: float, scale_factor: float = 1.5) -> void:
 	super.make_mini_boss(title, target_hp, damage_mult, scale_factor)
 	charge_cooldown = 2.2
