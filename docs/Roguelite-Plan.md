@@ -92,9 +92,10 @@ daily-seed mode is possible later.
 - [x] `UpgradeData` + `UpgradeCatalog` (13 upgrades, defined in code in `global/upgrade_catalog.gd`)
 - [x] Upgrade picker after each cleared room/wave: 3 cards, 1 reroll, mouse/keys/gamepad
 - [x] Seeded runs; seed and upgrades shown on the end screens
-- [ ] `RoomTemplate` + split existing maps into 8–10 rooms (needs room scenes built in the editor)
-- [ ] `RoomDirector` with seeded room order
-- [ ] Floor transitions + mini-boss per floor
+- [x] Generated rooms (`RoomBuilder`): arenas built in code from the hand-made levels' tiles; size, pillar layout, candles and enemies come from the run seed
+- [x] Run structure: 3 floors x (3 generated rooms + the floor's hand-made level as its finale); floor tints blue / green / red
+- [x] Healing: full heal on a new floor, +20% between rooms
+- [ ] Mini-boss inside generated rooms (finales 2 and 3 already have bosses)
 - [ ] HUD list of current upgrades
 
 ### M3 — Meta + identity

@@ -4,11 +4,13 @@ const GAME_OVER_SCENE: PackedScene = preload("res://UI/game_over.tscn")
 const GAME_COMPLETE_SCENE: PackedScene = preload("res://UI/game_complete.tscn")
 const LOADING_SCENE: PackedScene = preload("res://UI/LoadingScene.tscn")
 const UPGRADE_PICKER_SCRIPT: Script = preload("res://UI/upgrade_picker.gd")
-const TRANSITION_DURATION: float = 3.0
+const TRANSITION_DURATION: float = 3.0       # new floor
+const ROOM_TRANSITION_DURATION: float = 0.9  # next room on the same floor
 
-const LOADING_MESSAGES: Dictionary = {
-	"level_2_map.tscn": "Level 2: The Deep Halls — Deeper inside. The air gets colder.",
-	"level_3_map.tscn": "Level 3: Final Chamber — One last room. Find a way out.",
+const FINALE_MESSAGES: Dictionary = {
+	"level_1_map.tscn": "The Cells — The guard room. Find the key.",
+	"level_2_map.tscn": "The Deep Halls — Deeper inside. The air gets colder.",
+	"level_3_map.tscn": "The Final Chamber — One last room. Find a way out.",
 }
 const FLOOR_TINT: Color = Color(1.08, 1.05, 0.98, 1.0)
 
@@ -38,11 +40,7 @@ func _ready() -> void:
 
 
 func _record_level_reached() -> void:
-	if current_level == null or current_level.get_script() == null:
-		return
-	var level_index: Variant = current_level.get_script().get_script_constant_map().get("LEVEL_INDEX")
-	if level_index is int:
-		SaveData.record_level_reached(level_index)
+	SaveData.record_level_reached(RunState.floor_index)
 
 
 func _wire_pause_menu() -> void:
@@ -104,7 +102,20 @@ func load_level(level_scene_path: String) -> void:
 	_transition_to_level(level_scene_path)
 
 
-func _transition_to_level(level_scene_path: String) -> void:
+func advance_run() -> void:
+	# Called by a room's exit / a finale's door: move to the next room in the run.
+	if _is_loading:
+		return
+	var path := RunState.advance_room()
+	if path == "":
+		_on_level_completed()
+		return
+	var new_floor := RunState.is_new_floor()
+	_player_data.apply_room_transition(new_floor)
+	_transition_to_level(path, TRANSITION_DURATION if new_floor else ROOM_TRANSITION_DURATION)
+
+
+func _transition_to_level(level_scene_path: String, duration: float = TRANSITION_DURATION) -> void:
 	if _is_loading:
 		return
 	_is_loading = true
@@ -119,7 +130,7 @@ func _transition_to_level(level_scene_path: String) -> void:
 
 	ResourceLoader.load_threaded_request(level_scene_path)
 
-	await get_tree().create_timer(TRANSITION_DURATION).timeout
+	await get_tree().create_timer(duration).timeout
 
 	if _loading_ui and is_instance_valid(_loading_ui):
 		_loading_ui.queue_free()
@@ -154,10 +165,10 @@ func _swap_level(level_scene_path: String) -> void:
 
 
 func _get_loading_message(level_scene_path: String) -> String:
-	for key in LOADING_MESSAGES:
+	for key in FINALE_MESSAGES:
 		if level_scene_path.ends_with(key):
-			return LOADING_MESSAGES[key]
-	return "Entering next area"
+			return "Floor %d: %s" % [RunState.floor_index, FINALE_MESSAGES[key]]
+	return RunState.room_label()
 
 
 func _fetch_level_scene(level_scene_path: String) -> PackedScene:

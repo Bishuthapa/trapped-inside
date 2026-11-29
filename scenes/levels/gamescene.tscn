@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dj02rafn3nulo"]
 
-[ext_resource type="PackedScene" uid="uid://bevq1hsi142bu" path="res://scenes/levels/level_1_map.tscn" id="1_4rhnq"]
+[ext_resource type="PackedScene" path="res://scenes/levels/generated_room.tscn" id="1_4rhnq"]
 [ext_resource type="Script" uid="uid://dp265h5ypvl6a" path="res://scripts/HUD/gamescene.gd" id="1_myp8j"]
 [ext_resource type="Texture2D" uid="uid://btdh68t10ifd3" path="res://UI/Banners/Carved_3Slides.png" id="2_qfqpe"]
 [ext_resource type="Script" uid="uid://c5st45o3c3k14" path="res://scripts/HUD/hud.gd" id="3_7qvpy"]
@@ -13,7 +13,7 @@
 [node name="Gamescene" type="Node2D" unique_id=189492191]
 script = ExtResource("1_myp8j")
 
-[node name="Level1-map" parent="." unique_id=1777648938 instance=ExtResource("1_4rhnq")]
+[node name="GeneratedRoom" parent="." instance=ExtResource("1_4rhnq")]
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=451391315]
 

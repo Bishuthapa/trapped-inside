@@ -58,8 +58,16 @@ func format_run_time() -> String:
 	return "%d:%02d" % [minutes, seconds]
 
 
-func apply_room_transition() -> void:
-	hitpoints = max_hp
+const ROOM_HEAL_RATIO: float = 0.2
+
+
+func apply_room_transition(full_heal: bool = true) -> void:
+	# Full heal when reaching a new floor; a small top-up between rooms so
+	# damage carries over and healing upgrades matter.
+	if full_heal:
+		hitpoints = max_hp
+	else:
+		hitpoints = mini(hitpoints + int(max_hp * ROOM_HEAL_RATIO), max_hp)
 	hp_changed.emit(hitpoints, max_hp)
 
 

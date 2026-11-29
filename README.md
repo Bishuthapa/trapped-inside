@@ -19,7 +19,7 @@
 
 ## 🗡️ What is it?
 
-**Trapped Inside** is a fast top-down action game. Fight through three dungeon levels,
+**Trapped Inside** is a fast top-down action game. Fight down through three dungeon floors of randomly generated rooms,
 read your enemies, dodge at the last second and land the heavy hit.
 
 It started as a college project and is now being rebuilt into a **roguelite**:
@@ -60,9 +60,13 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
 
 ## 🏰 The dungeon
 
-1. **The Cells:** clear the room, take the key, find the door.
-2. **The Deep Halls:** deeper inside, the air gets colder, and a champion guards the exit.
-3. **The Final Chamber:** survive the waves, then face the last champion. Win and you're free.
+Every run is **3 floors**. Each floor is **3 randomly generated rooms**, then a hand-built finale:
+
+1. **Floor 1 → The Cells:** clear the guard room, take the key, find the door.
+2. **Floor 2 → The Deep Halls:** deeper inside, the air gets colder, and a champion guards the exit.
+3. **Floor 3 → The Final Chamber:** survive the waves, then face the last champion. Win and you're free.
+
+Clear a room, pick 1 of 3 upgrades, walk through the door. The run's seed decides the rooms and the upgrades on offer.
 
 ## 🚀 Play it
 
@@ -89,7 +93,7 @@ The full plan is in [`docs/Roguelite-Plan.md`](docs/Roguelite-Plan.md).
 - [x] **M0: Foundation.** Save system, sound manager, gamepad, accessibility options
 - [x] **M1: Combat feel.** Combo, perfect dodge, enemy roles, balance pass
 - [ ] **M1+:** shield enemy, bosses with several phases
-- [ ] **M2: Roguelite runs.** Random rooms, pick 1 of 3 upgrades after each fight
+- [x] **M2: Roguelite runs.** Random rooms, pick 1 of 3 upgrades after each fight
 - [ ] **M3: Meta progression.** A hub cell, bones currency, unlocks, story intro and ending
 - [ ] **M4: Release.** Public playtests, itch.io launch
 

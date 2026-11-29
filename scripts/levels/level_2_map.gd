@@ -81,8 +81,8 @@ func _on_door_body_entered(body: Node2D) -> void:
 		return
 
 	var game_scene := get_parent()
-	if game_scene and game_scene.has_method("load_level"):
-		game_scene.call_deferred("load_level", "res://scenes/levels/level_3_map.tscn")
+	if game_scene and game_scene.has_method("advance_run"):
+		game_scene.call_deferred("advance_run")
 
 
 func _spawn_pillar_turrets() -> void:
