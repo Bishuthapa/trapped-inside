@@ -204,9 +204,14 @@ func _spawn_boss() -> void:
 			break
 	_boss.global_position = to_global(spot)
 	_boss.spawn_point = _boss.global_position
+	# Same floor damage scaling as normal enemies, then the champion multiplier
+	# (make_mini_boss sets HP directly, so the HP part of scale_stats is unused).
+	_boss.scale_stats(1.0, 1.0 + 0.10 * (RunState.floor_index - 1))
 	_boss.make_mini_boss(def.title, def.hp, def.dmg)
-	_boss.died.connect(_on_enemy_died)
+	# _on_boss_died first: it clears _boss, so the objective update that
+	# _on_enemy_died sends already counts the remaining adds.
 	_boss.died.connect(_on_boss_died)
+	_boss.died.connect(_on_enemy_died)
 	_enemies_left += 1
 	_build_boss_bar(def.title)
 	Juice.text_popup.call_deferred(_boss.global_position + Vector2(0, -40), def.title, Color(1.0, 0.7, 0.2))
@@ -263,6 +268,7 @@ func _on_boss_died(_pos: Vector2) -> void:
 	if is_instance_valid(_boss_ui):
 		_boss_ui.queue_free()
 	_boss_bar = null
+	_boss = null  # still a valid node until freed (the Brute plays a death anim)
 
 
 func _emit_objective() -> void:

@@ -54,10 +54,12 @@ func _attack_hitbox_on(attack_dir: Vector2) -> void:
 	var parent: Node = _get_effects_node()
 	if parent == null:
 		parent = get_parent()
+	var volley := {}
 	for i in count:
 		var angle := (i - (count - 1) * 0.5) * BOSS_FAN_SPREAD
 		var dir := attack_dir.rotated(angle)
 		var projectile := PROJECTILE_SCENE.instantiate() as Area2D
 		projectile.setup(dir, projectile_speed, attack_damage)
+		projectile.volley = volley
 		parent.add_child(projectile)
 		projectile.global_position = global_position + Vector2(0.0, -28.0) * scale.y + dir * 30.0

@@ -22,6 +22,8 @@ enum Charge { NONE, WINDUP, CHARGING, STUNNED }
 @export var stun_time: float = 0.8
 
 const WALL_MASK: int = 1
+const BODY_RADIUS: float = 26.0           # matches the CollisionShape2D in Lizardman.tscn
+const BODY_OFFSET: Vector2 = Vector2(0, -26)
 const WARNING_COLOR: Color = Color(1.0, 0.2, 0.1, 0.35)
 const STUN_TINT: Color = Color(0.6, 0.7, 1.0)
 
@@ -100,10 +102,30 @@ func _wall_distance(dir: Vector2) -> float:
 	return global_position.distance_to(hit.position)
 
 
+func _charge_length(dir: Vector2) -> float:
+	# Sweep the actual body circle (scaled for the Brute) along the charge so a
+	# charge that grazes a pillar corner stops before the body overlaps it.
+	var body_shape := CircleShape2D.new()
+	body_shape.radius = BODY_RADIUS * scale.x
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = body_shape
+	params.transform = Transform2D(0.0, global_position + BODY_OFFSET * scale.y)
+	params.motion = dir * charge_distance
+	params.collision_mask = WALL_MASK
+	var exclude: Array[RID] = [get_rid()]
+	var target_player := _get_player()
+	if target_player:
+		exclude.append(target_player.get_rid())
+	params.exclude = exclude
+	var result := get_world_2d().direct_space_state.cast_motion(params)
+	var safe := result[0] if result.size() > 0 else 1.0
+	return maxf(safe * charge_distance - 6.0, 0.0)
+
+
 func _begin_charge() -> void:
 	var target_player := _get_player()
 	_charge_dir = (target_player.global_position - global_position).normalized()
-	var length := maxf(_wall_distance(_charge_dir) - 40.0, 0.0)
+	var length := _charge_length(_charge_dir)
 	_charge = Charge.WINDUP
 	_charge_time_left = charge_windup
 	_charge_hit_landed = false

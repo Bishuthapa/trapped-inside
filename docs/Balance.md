@@ -38,9 +38,9 @@ Level 3 waves use × (1 + 0.12 per wave).
 
 | Floor | Champion | HP | Damage | Twist | Enraged (≤ 50% HP) |
 |---|---|---|---|---|---|
-| 1 | Goblin Chief | 750 (~9 hits) | 20 × 1.4 = 28 per projectile | throws a fan of 3 | fan of 5, faster throws |
-| 2 | Lizard Brute | 1100 (~13 hits) | 25 × 1.1 × 1.5 ≈ 41 swipe, ~58 charge | charges every 2.2 s, 0.9 s stun after | charges every 1.3 s, shorter wind-up and stun |
-| 3 | Warrior Champion | 1500 (~17 hits) | 30 × 1.2 × 1.6 ≈ 58 | hard to knock back | swings 35% faster, moves 25% faster |
+| 1 | Goblin Chief | 750 (~9 hits) | 20 × 1.4 = 28 per volley (a fan hits at most once) | throws a fan of 3 | fan of 5, faster throws |
+| 2 | Lizard Brute | 1100 (~13 hits) | round(25 × 1.1) × 1.5 = 42 swipe, 59 charge | charges every 2.2 s, 0.9 s stun after | charges every 1.3 s, shorter wind-up and stun |
+| 3 | Warrior Champion | 1500 (~17 hits) | 30 × 1.2 × 1.6 = 58 | hard to knock back | swings 35% faster, moves 25% faster |
 
 All champions: 1.5x size, knockback taken x0.35, always drop a heart, and the room's
 upgrade pick offers only rare/legendary cards. Boss rooms have fewer adds (floor + 1).
