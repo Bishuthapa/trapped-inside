@@ -14,6 +14,7 @@ func _ready():
 	how_to_play.visible = false
 	_add_accessibility_toggles()
 	_add_camp_button()
+	_add_records()
 	UIFocus.setup(self)
 	UIFocus.focus_first.call_deferred(v_box_container)
 
@@ -33,6 +34,31 @@ func _add_camp_button() -> void:
 	for b in v_box_container.get_children():
 		if b is TextureButton:
 			b.custom_minimum_size.y = 120
+
+
+func _add_records() -> void:
+	# Bottom-left: your best run so far and banked bones.
+	var best := float(SaveData.get_stat("best_time_sec"))
+	var lines: Array[String] = []
+	lines.append("Bones: %d" % SaveData.get_bones())
+	lines.append("Runs won: %d / %d" % [int(SaveData.get_stat("runs_won")), int(SaveData.get_stat("runs_started"))])
+	if best > 0.0:
+		lines.append("Best time: %d:%02d" % [int(best) / 60, int(best) % 60])
+	lines.append("Deepest floor: %d" % int(SaveData.get_stat("deepest_level")))
+	var label := Label.new()
+	label.text = "\n".join(lines)
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	label.offset_left = 40
+	label.offset_top = -190
+	label.offset_right = 520
+	label.offset_bottom = -30
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.add_theme_font_override("font", preload("res://UI/PirataOne-Regular.ttf"))
+	label.add_theme_font_size_override("font_size", 30)
+	label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.82))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	add_child(label)
 
 
 func _open_camp() -> void:
@@ -56,6 +82,15 @@ func _add_accessibility_toggles() -> void:
 			toggle.add_theme_font_size_override("font_size", template.get_theme_font_size("font_size"))
 		toggle.toggled.connect(func(on: bool) -> void: SaveData.set_setting(entry[0], on))
 		options_box.add_child(toggle)
+	var replay := Button.new()
+	replay.text = "Replay intro on next run"
+	if template:
+		replay.add_theme_font_override("font", template.get_theme_font("font"))
+		replay.add_theme_font_size_override("font_size", template.get_theme_font_size("font_size"))
+	replay.pressed.connect(func() -> void:
+		SaveData.set_setting("intro_seen", false)
+		replay.text = "Intro will play next run")
+	options_box.add_child(replay)
 
 func _on_new_game_pressed() -> void:
 	$"TextureRect/CenterContainer/VBoxContainer/new game/click".play()
