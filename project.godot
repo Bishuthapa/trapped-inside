@@ -27,6 +27,7 @@ Juice="*res://global/juice.gd"
 SaveData="*res://global/savedata.gd"
 Sfx="*res://global/sfx.gd"
 RunState="*res://global/runstate.gd"
+Music="*res://global/music.gd"
 
 [display]
 
