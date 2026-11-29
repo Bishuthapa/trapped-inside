@@ -73,7 +73,14 @@ func _build_exit() -> void:
 	shape.position = door_rect.get_center()
 	_door_area.add_child(shape)
 	add_child(_door_area)
-	_door_area.body_entered.connect(_on_exit_body_entered)
+
+
+func _physics_process(_delta: float) -> void:
+	# Polled instead of body_entered: a player already standing in the doorway
+	# when the room clears still leaves, and since the room is PAUSABLE this
+	# waits until the upgrade picker has closed.
+	if _exit_open and player in _door_area.get_overlapping_bodies():
+		_on_exit_body_entered(player)
 
 
 func _set_exit_open(open: bool) -> void:
@@ -101,6 +108,9 @@ func _spawn_enemies() -> void:
 	for i in count:
 		var scene := _pick_enemy(weights)
 		var enemy := scene.instantiate() as CharacterBody2D
+		# Also collide with pillars and border tiles (physics layer 1) so
+		# knockback can't push enemies through them. Keeps the enemy-vs-enemy bit.
+		enemy.collision_mask |= 1
 		enemies_node.add_child(enemy)
 		enemy.global_position = to_global(_random_spawn_point())
 		enemy.spawn_point = enemy.global_position
@@ -129,7 +139,7 @@ func _random_spawn_point() -> Vector2:
 	var start: Vector2 = layout.player_start
 	for attempt in 60:
 		var p := Vector2(_rng.randf_range(3, size.x - 3), _rng.randf_range(3, size.y * 0.7)) * RoomBuilder.TILE
-		if p.distance_to(start) < MIN_SPAWN_DISTANCE or not RoomBuilder.is_open_floor(p, size, layout.pillars):
+		if p.distance_to(start) < MIN_SPAWN_DISTANCE or not RoomBuilder.body_fits(p, size, layout.pillars):
 			continue
 		var crowded := false
 		for q in _spawn_points:

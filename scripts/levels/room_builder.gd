@@ -216,10 +216,13 @@ static func _paint_pillar(l: TileMapLayer, top_left: Vector2i) -> void:
 
 
 static func _paint_nav(l: TileMapLayer, w: int, h: int, pillars: Array[Vector2i]) -> void:
+	# Block the pillar's nav cells plus a one-cell ring, so agents keep their
+	# body radius clear of the pillar now that enemies collide with it.
 	var blocked := {}
 	for p in pillars:
-		for ny in range(p.y / 2, (p.y + PILLAR_H) / 2):
-			blocked[Vector2i(p.x / 2, ny)] = true
+		for ny in range(p.y / 2 - 1, (p.y + PILLAR_H) / 2 + 1):
+			for nx in range(p.x / 2 - 1, (p.x + PILLAR_W) / 2 + 1):
+				blocked[Vector2i(nx, ny)] = true
 	for ny in h / 2:
 		for nx in w / 2:
 			if not blocked.has(Vector2i(nx, ny)):
@@ -228,6 +231,23 @@ static func _paint_nav(l: TileMapLayer, w: int, h: int, pillars: Array[Vector2i]
 
 static func pillar_center(top_left: Vector2i) -> Vector2:
 	return Vector2((top_left.x + PILLAR_W * 0.5) * TILE, (top_left.y + PILLAR_H * 0.5) * TILE)
+
+
+# Generous bounds covering every enemy's collision body (origin at the feet;
+# the Lizardman's circle reaches 52 px up).
+const SPAWN_BODY: Rect2 = Rect2(-32, -64, 64, 72)
+
+
+static func body_fits(px: Vector2, size: Vector2i, pillars: Array) -> bool:
+	var body := Rect2(px + SPAWN_BODY.position, SPAWN_BODY.size)
+	var inner := Rect2(Vector2(2, 2) * TILE, (Vector2(size) - Vector2(4, 4)) * TILE)
+	if not inner.encloses(body):
+		return false
+	for p in pillars:
+		var pillar := Rect2(Vector2(p) * TILE, Vector2(PILLAR_W, PILLAR_H) * TILE).grow(8)
+		if body.intersects(pillar):
+			return false
+	return true
 
 
 static func is_open_floor(px: Vector2, size: Vector2i, pillars: Array, margin_tiles: int = 3) -> bool:

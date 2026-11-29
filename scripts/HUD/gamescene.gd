@@ -24,6 +24,7 @@ var _game_over_ui: CanvasLayer
 var _game_complete_ui: CanvasLayer
 var _loading_ui: CanvasLayer
 var _upgrade_picker: CanvasLayer
+var _advance_pending: bool = false
 
 
 func _ready() -> void:
@@ -105,6 +106,10 @@ func load_level(level_scene_path: String) -> void:
 func advance_run() -> void:
 	# Called by a room's exit / a finale's door: move to the next room in the run.
 	if _is_loading:
+		return
+	if _upgrade_picker and is_instance_valid(_upgrade_picker):
+		# Never unpause under an open picker; move on once it closes.
+		_advance_pending = true
 		return
 	var path := RunState.advance_room()
 	if path == "":
@@ -252,6 +257,9 @@ func _on_room_cleared() -> void:
 func _on_upgrade_picked(_upgrade: UpgradeData) -> void:
 	_upgrade_picker = null
 	get_tree().paused = false
+	if _advance_pending:
+		_advance_pending = false
+		advance_run()
 
 
 func _on_game_over() -> void:
