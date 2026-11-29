@@ -112,7 +112,11 @@ func _card(u: Dictionary) -> Control:
 	button.add_theme_font_override("font", FONT)
 	button.add_theme_font_size_override("font_size", 28)
 	button.custom_minimum_size = Vector2(0, 48)
-	if owned:
+	if owned and u.category == "skin":
+		var equipped: bool = SaveData.get_setting("skin") == u.id
+		button.text = "Equipped (click to remove)" if equipped else "Equip"
+		button.pressed.connect(_toggle_skin.bind(u.id))
+	elif owned:
 		button.text = "Owned"
 		button.disabled = true
 	elif locked:
@@ -124,6 +128,12 @@ func _card(u: Dictionary) -> Control:
 		button.pressed.connect(_buy.bind(u.id))
 	box.add_child(button)
 	return panel
+
+
+func _toggle_skin(id: String) -> void:
+	SaveData.set_setting("skin", "" if SaveData.get_setting("skin") == id else id)
+	Sfx.play("upgrade_pick")
+	_refresh()
 
 
 func _buy(id: String) -> void:

@@ -12,13 +12,19 @@ signal room_cleared()
 const WARRIOR: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const GOBLIN: PackedScene = preload("res://scenes/enemies/Goblin.tscn")
 const LIZARD: PackedScene = preload("res://scenes/enemies/Lizardman.tscn")
+const SHIELD_KNIGHT: PackedScene = preload("res://scenes/enemies/ShieldKnight.tscn")
+const SHAMAN: PackedScene = preload("res://scenes/enemies/GoblinShaman.tscn")
+const SUMMON_CIRCLE: Script = preload("res://effects/summon_circle.gd")
+const SHAMAN_SCRIPT: Script = preload("res://scripts/enemies/goblin_shaman.gd")
+const SUMMON_TIME: float = 0.7     # circle shows this long before the enemy appears
+const SUMMON_STAGGER: float = 0.12
 const PILLAR_TURRET: PackedScene = preload("res://scenes/hazards/pillar_turret.tscn")
 
-# Spawn weights per floor: [warrior, goblin, lizardman]
+# Spawn weights per floor: [warrior, goblin, lizardman, shield knight, shaman]
 const ENEMY_WEIGHTS: Array = [
-	[0.6, 0.4, 0.0],
-	[0.4, 0.3, 0.3],
-	[0.3, 0.3, 0.4],
+	[0.5, 0.35, 0.0, 0.15, 0.0],
+	[0.3, 0.25, 0.2, 0.15, 0.1],
+	[0.2, 0.2, 0.25, 0.2, 0.15],
 ]
 const MIN_SPAWN_DISTANCE: float = 340.0
 const MIN_ENEMY_SPACING: float = 90.0
@@ -60,6 +66,7 @@ func _ready() -> void:
 	_set_exit_open(false)
 	_spawn_turrets()
 	_spawn_enemies()
+	Sfx.play.call_deferred("summon", Vector2.INF, false)
 	if is_boss_room():
 		_spawn_boss()
 	_emit_objective.call_deferred()
@@ -142,10 +149,36 @@ func _spawn_enemies() -> void:
 			enemy.scale_stats(hp_mult, dmg_mult)
 		enemy.died.connect(_on_enemy_died)
 		_enemies_left += 1
+		_summon(enemy, i * SUMMON_STAGGER)
+
+
+func _summon(enemy: Node2D, delay: float) -> void:
+	# Hide and freeze the enemy behind a rune circle, then pop it in.
+	# PROCESS_MODE_DISABLED also takes its collision out of the physics space,
+	# so it can't hurt or be hurt before it appears.
+	var final_scale := enemy.scale
+	enemy.visible = false
+	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	var circle := Node2D.new()
+	circle.set_script(SUMMON_CIRCLE)
+	circle.set("duration", SUMMON_TIME + delay)
+	if enemy.get_script() == SHAMAN_SCRIPT:
+		circle.set("color", Color(0.75, 0.45, 1.0))
+	add_child(circle)
+	circle.global_position = enemy.global_position
+	var timer := get_tree().create_timer(SUMMON_TIME + delay, false)
+	timer.timeout.connect(func() -> void:
+		if not is_instance_valid(enemy):
+			return
+		enemy.visible = true
+		enemy.process_mode = Node.PROCESS_MODE_INHERIT
+		enemy.scale = final_scale * 0.3
+		enemy.create_tween().tween_property(enemy, "scale", final_scale, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		Juice.dust_puff(enemy.global_position, 8))
 
 
 func _pick_enemy(weights: Array) -> PackedScene:
-	var scenes: Array[PackedScene] = [WARRIOR, GOBLIN, LIZARD]
+	var scenes: Array[PackedScene] = [WARRIOR, GOBLIN, LIZARD, SHIELD_KNIGHT, SHAMAN]
 	var total := 0.0
 	for w in weights:
 		total += w
@@ -216,6 +249,7 @@ func _spawn_boss() -> void:
 	_boss.died.connect(_on_boss_died)
 	_boss.died.connect(_on_enemy_died)
 	_enemies_left += 1
+	_summon(_boss, 0.4)
 	_build_boss_bar(def.title)
 	Music.play("boss", 0.8)
 	Sfx.play.call_deferred("champion_horn", Vector2.INF, false)
