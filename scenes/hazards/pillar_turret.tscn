@@ -14,6 +14,8 @@ const TURRET_ARROW_SCENE: PackedScene = preload(\"res://effects/turret_arrow.tsc
 var _cooldown_left: float = 0.0
 var _is_telegraphing: bool = false
 
+const SIGHT_START: float = 44.0  # px from the pillar centre to just outside the pillar
+
 @onready var _line_of_sight: RayCast2D = $LineOfSight
 @onready var _indicator: Sprite2D = $Indicator
 
@@ -49,9 +51,20 @@ func _get_player() -> CharacterBody2D:
 
 
 func _has_line_of_sight(player: Node2D) -> bool:
-	_line_of_sight.target_position = to_local(player.global_position)
+	# The turret stands on a solid pillar, so start the ray just outside it;
+	# otherwise the supporting pillar always blocks the view. Other walls and
+	# pillars still block it.
+	var to_player := player.global_position - global_position
+	if to_player.length() <= SIGHT_START:
+		return true
+	var dir := to_player.normalized()
+	_line_of_sight.position = to_local(global_position + dir * SIGHT_START)
+	_line_of_sight.target_position = to_local(player.global_position) - _line_of_sight.position
 	_line_of_sight.force_raycast_update()
-	return not _line_of_sight.is_colliding()
+	if not _line_of_sight.is_colliding():
+		return true
+	# The player's own body is on layer 1 too: reaching it means a clear view.
+	return _line_of_sight.get_collider() == player
 
 
 func _start_telegraph(target_pos: Vector2) -> void:
