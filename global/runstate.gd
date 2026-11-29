@@ -7,6 +7,18 @@ extends Node
 
 signal upgrades_changed()
 
+# Run layout: each floor is ROOMS_PER_FLOOR generated rooms, then the floor's
+# hand-made finale level. Clearing the floor 3 finale wins the run.
+const ROOMS_PER_FLOOR: int = 3
+const FLOOR_COUNT: int = 3
+const GENERATED_ROOM_SCENE: String = "res://scenes/levels/generated_room.tscn"
+const FLOOR_FINALES: Array[String] = [
+	"res://scenes/levels/level_1_map.tscn",
+	"res://scenes/levels/level_2_map.tscn",
+	"res://scenes/levels/level_3_map.tscn",
+]
+const FINALE_NAMES: Array[String] = ["The Cells", "The Deep Halls", "The Final Chamber"]
+
 const CHOICES_PER_PICK: int = 3
 const REROLLS_PER_PICK: int = 1
 const RARITY_WEIGHTS: Array[float] = [70.0, 25.0, 5.0]
@@ -30,6 +42,8 @@ var run_seed: int = 0
 var rng := RandomNumberGenerator.new()
 var picked: Array[String] = []
 var mods: Dictionary = DEFAULT_MODS.duplicate()
+var floor_index: int = 1
+var room_index: int = 1  # 1..ROOMS_PER_FLOOR = generated rooms, ROOMS_PER_FLOOR + 1 = finale
 
 
 func start_run(p_seed: int = -1) -> void:
@@ -42,7 +56,47 @@ func start_run(p_seed: int = -1) -> void:
 	seed(run_seed)  # global randf() (heart drops etc.) follows the run seed too
 	picked.clear()
 	mods = DEFAULT_MODS.duplicate()
+	floor_index = 1
+	room_index = 1
 	upgrades_changed.emit()
+
+
+# --- Room progression --------------------------------------------------------
+
+func is_finale() -> bool:
+	return room_index > ROOMS_PER_FLOOR
+
+
+func current_scene_path() -> String:
+	if is_finale():
+		return FLOOR_FINALES[clampi(floor_index - 1, 0, FLOOR_FINALES.size() - 1)]
+	return GENERATED_ROOM_SCENE
+
+
+# Moves to the next room and returns its scene path. Returns "" past the end.
+func advance_room() -> String:
+	room_index += 1
+	if room_index > ROOMS_PER_FLOOR + 1:
+		floor_index += 1
+		room_index = 1
+	if floor_index > FLOOR_COUNT:
+		return ""
+	return current_scene_path()
+
+
+func is_new_floor() -> bool:
+	return room_index == 1
+
+
+func room_seed() -> int:
+	# Stable per run + room, independent of combat randomness.
+	return hash("%d:%d:%d" % [run_seed, floor_index, room_index])
+
+
+func room_label() -> String:
+	if is_finale():
+		return "Floor %d — %s" % [floor_index, FINALE_NAMES[clampi(floor_index - 1, 0, FINALE_NAMES.size() - 1)]]
+	return "Floor %d · Room %d/%d" % [floor_index, room_index, ROOMS_PER_FLOOR]
 
 
 func stacks_of(id: String) -> int:
