@@ -103,9 +103,9 @@ daily-seed mode is possible later.
 - [x] Bones currency (drops from every kill, champions drop more, +50 for a win; banked when a run ends any way)
 - [x] Camp shop in the main menu: Thick Hide I–III, Lucky Coin, Head Start, Bone Collector, Forbidden Arsenal (3 new upgrades)
 - [x] HUD shows bones and current upgrades
-- [ ] Short intro story (knight in a cage) + escape ending
-- [ ] Lighting (torches with `PointLight2D`), ambient audio, footsteps
-- [ ] Title screen polish
+- [x] Short intro story (knight in a cage, typewriter slides, skippable, replayable from Settings) + escape ending
+- [x] Lighting (player light, candle/torch lights, darkness), generated SFX incl. footsteps, situational music
+- [x] Title screen polish: records panel, Camp button; tips on loading and game-over screens
 
 ### M4 — Ship
 - [ ] Playtest with 5–10 people, note where they quit or get confused
