@@ -15,6 +15,7 @@ func _ready() -> void:
 
 func load_main_menu(_origin: String) -> void:
 	clear_scene()
+	Music.stop(0.5)  # the menu scene plays its own track
 
 	main_menu = main_menu_packed.instantiate()
 	add_child(main_menu)

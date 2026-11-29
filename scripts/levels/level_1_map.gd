@@ -65,6 +65,7 @@ func _on_key_collected(_key: Area2D, _collector: Node2D) -> void:
 		return
 	has_key = true
 	objective_changed.emit("Reach the door with the key")
+	Sfx.play("door_open", Vector2.INF, false)
 
 
 func _on_door_body_entered(body: Node2D) -> void:

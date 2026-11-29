@@ -148,7 +148,7 @@ func _enrage() -> void:
 	if visual:
 		visual.self_modulate = ENRAGE_TINT
 	Juice.text_popup(global_position, "Enraged!", Color(1.0, 0.35, 0.3))
-	Sfx.play("hit_large", global_position)
+	Sfx.play("enrage", global_position, false)
 	enraged.emit()
 
 
