@@ -56,7 +56,11 @@ func _build_frame() -> void:
 
 	if _bonus:
 		column.add_child(_label("Champion defeated", 64, Color(1.0, 0.7, 0.2)))
-		column.add_child(_label("Choose a rare reward", 34, Color(0.4, 0.75, 1.0)))
+		if _min_rarity >= UpgradeData.Rarity.RARE:
+			column.add_child(_label("Choose a rare reward", 34, Color(0.4, 0.75, 1.0)))
+		else:
+			# Every rare/legendary is already owned: normal cards, normal wording.
+			column.add_child(_label("Choose an upgrade", 34, Color(0.9, 0.9, 0.9)))
 	else:
 		column.add_child(_label("Room cleared", 64, Color(1.0, 0.85, 0.55)))
 		column.add_child(_label("Choose an upgrade", 34, Color(0.9, 0.9, 0.9)))
