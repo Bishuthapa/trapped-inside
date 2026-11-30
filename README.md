@@ -97,9 +97,10 @@ The full plan is in [`docs/Roguelite-Plan.md`](docs/Roguelite-Plan.md).
 
 - [x] **M0: Foundation.** Save system, sound manager, gamepad, accessibility options
 - [x] **M1: Combat feel.** Combo, perfect dodge, enemy roles, balance pass
-- [ ] **M1+:** shield enemy, bosses with several phases
+- [x] **M1+:** Shield Knight and Goblin Shaman
+- [ ] **M1+:** bosses with several phases
 - [x] **M2: Roguelite runs.** Random rooms, pick 1 of 3 upgrades after each fight
-- [ ] **M3: Meta progression.** A hub cell, bones currency, unlocks, story intro and ending
+- [x] **M3: Meta progression + identity.** Bones currency, the Camp shop, unlocks and skins, story intro and ending, lighting, sound and music
 - [ ] **M4: Release.** Public playtests, itch.io launch
 
 ## Under the hood
