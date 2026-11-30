@@ -83,6 +83,10 @@ const FOOTSTEP_INTERVAL: float = 0.24
 
 
 func _ready() -> void:
+	# Top-down game: FLOATING, not the default GROUNDED (platformer) mode. In
+	# grounded mode an enemy touching the knight from below counted as a
+	# floor, and the knight was carried along with it ("stuck to the enemy").
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	spawn_position = global_position
 	_setup_visuals()
 	hitpoint_max = _player_data.max_hp
