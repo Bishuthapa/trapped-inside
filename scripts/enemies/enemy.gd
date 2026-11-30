@@ -53,6 +53,9 @@ var boss_title: String = ""
 var _enraged: bool = false
 
 func _ready() -> void:
+	# Top-down: no floors or moving platforms (see player.gd), so enemies
+	# can't ride the player or each other either.
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	# AnimationTree only exists on the Sprite2D-based enemies (Warrior/Goblin);
 	# the Lizardman subclass uses an AnimatedSprite2D and has no tree.
 	if animation_tree:
