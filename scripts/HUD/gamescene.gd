@@ -25,6 +25,11 @@ var _loading_ui: CanvasLayer
 var _upgrade_picker: CanvasLayer
 var _advance_pending: bool = false
 var _completing: bool = false  # ending story is playing
+var _clear_beat: bool = false  # between the last kill and the upgrade picker
+var _clear_banner: Label
+
+const CLEAR_BEAT_TIME: float = 0.9  # let the kill land and bones fly in first
+const FONT: FontFile = preload("res://UI/PirataOne-Regular.ttf")
 
 
 func _ready() -> void:
@@ -116,8 +121,8 @@ func advance_run() -> void:
 	# Called by a room's exit / a finale's door: move to the next room in the run.
 	if _is_loading:
 		return
-	if _upgrade_picker and is_instance_valid(_upgrade_picker):
-		# Never unpause under an open picker; move on once it closes.
+	if _clear_beat or (_upgrade_picker and is_instance_valid(_upgrade_picker)):
+		# The pick comes first: never skip it or unpause under it.
 		_advance_pending = true
 		return
 	var path := RunState.advance_room()
@@ -298,10 +303,59 @@ func _connect_level_events() -> void:
 
 
 func _on_room_cleared() -> void:
-	if _upgrade_picker and is_instance_valid(_upgrade_picker):
+	if _clear_beat or (_upgrade_picker and is_instance_valid(_upgrade_picker)):
 		return
 	if (_game_over_ui and is_instance_valid(_game_over_ui)) or (_game_complete_ui and is_instance_valid(_game_complete_ui)):
 		return
+	# A short beat first: banner, bones fly in, then the picker fades up.
+	_clear_beat = true
+	_show_clear_banner("Champion defeated!" if RunState.bonus_pick else "Room cleared!")
+	get_tree().call_group("bones", "attract")
+	# process_always = false: if the player pauses during the beat, it waits.
+	await get_tree().create_timer(CLEAR_BEAT_TIME, false).timeout
+	_clear_beat = false
+	if not is_inside_tree() or _is_loading:
+		return
+	if (_game_over_ui and is_instance_valid(_game_over_ui)) or (_game_complete_ui and is_instance_valid(_game_complete_ui)):
+		return
+	_open_upgrade_picker()
+
+
+func _show_clear_banner(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	label.offset_left = -500
+	label.offset_right = 500
+	label.offset_top = 200
+	label.offset_bottom = 300
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_font_size_override("font_size", 84)
+	label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 12)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$UI.add_child(label)
+	_clear_banner = label
+	label.pivot_offset = Vector2(500, 50)
+	label.scale = Vector2(0.6, 0.6)
+	label.modulate.a = 0.0
+	var t := label.create_tween()
+	t.tween_property(label, "scale", Vector2(1.08, 1.08), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(label, "modulate:a", 1.0, 0.15)
+	t.tween_property(label, "scale", Vector2.ONE, 0.12)
+	# Total ~0.85 s: gone just before the picker fades up (CLEAR_BEAT_TIME).
+	t.tween_interval(0.3)
+	t.tween_property(label, "modulate:a", 0.0, 0.25)
+	t.parallel().tween_property(label, "position:y", label.position.y - 30.0, 0.25)
+	t.finished.connect(label.queue_free)
+
+
+func _open_upgrade_picker() -> void:
+	if is_instance_valid(_clear_banner):
+		_clear_banner.queue_free()  # never overlap the picker title
 	_pause_menu.visible = false
 	get_tree().paused = true
 	_upgrade_picker = CanvasLayer.new()
