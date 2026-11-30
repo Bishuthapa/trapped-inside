@@ -242,6 +242,7 @@ func movement_loop() -> void:
 		if _footstep_timer <= 0.0:
 			_footstep_timer = FOOTSTEP_INTERVAL
 			Juice.dust_puff(global_position + Vector2(randf_range(-6, 6), 0), 3)
+			Sfx.play("footstep")
 
 	if state in [State.IDLE, State.RUN]:
 		if move_direction.x < 0:
@@ -290,6 +291,7 @@ func _start_dash(direction: Vector2) -> void:
 	_dash_hit_targets.clear()
 	_afterimage_timer = 0.0
 	Juice.dust_puff(global_position, 7)
+	Sfx.play("dash")
 	_dash_direction = direction
 	_dash_time_left = dash_duration
 
@@ -443,6 +445,7 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 		return
 	_player_data.take_damage(damage_taken)
 	Juice.damage_number(global_position, damage_taken, Juice.COLOR_PLAYER_HURT)
+	Sfx.play("hurt")
 	if _player_data.hitpoints <= 0:
 		Sfx.play("sword_slice")
 	else:
@@ -464,7 +467,7 @@ func _try_perfect_dodge() -> void:
 	_set_empowered_visual(true)
 	Juice.text_popup(global_position, "Perfect!", Juice.COLOR_CRIT)
 	Juice.slow_motion(PERFECT_DODGE_SLOWMO, PERFECT_DODGE_SLOWMO_TIME)
-	Sfx.play("sword_swing")
+	Sfx.play("perfect_dodge", Vector2.INF, false)
 
 
 func _set_empowered_visual(on: bool) -> void:
@@ -616,6 +619,7 @@ func _on_hit_box_area_entered(area: Area2D) -> void:
 		color = Juice.COLOR_HEAVY
 	if crit:
 		color = Juice.COLOR_LUCKY
+		Sfx.play("crit", target_pos)
 	if empowered:
 		color = Juice.COLOR_CRIT
 	Juice.damage_number(target_pos, dmg, color, finisher or empowered or crit)

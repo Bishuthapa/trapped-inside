@@ -112,6 +112,7 @@ func _set_exit_open(open: bool) -> void:
 	door.self_modulate = tint
 	var door_rect: Rect2 = layout.door_rect
 	Visuals.add_light(self, door_rect.get_center() + Vector2(0, -8), Color(0.75, 0.95, 1.0), 260.0, 1.1, true)
+	Sfx.play("door_open", Vector2.INF, false)
 	var pulse := door.create_tween().set_loops()
 	pulse.tween_property(door, "self_modulate", tint * 1.35, 0.6).set_trans(Tween.TRANS_SINE)
 	pulse.tween_property(door, "self_modulate", tint, 0.6).set_trans(Tween.TRANS_SINE)
@@ -216,6 +217,8 @@ func _spawn_boss() -> void:
 	_boss.died.connect(_on_enemy_died)
 	_enemies_left += 1
 	_build_boss_bar(def.title)
+	Music.play("boss", 0.8)
+	Sfx.play.call_deferred("champion_horn", Vector2.INF, false)
 	Juice.text_popup.call_deferred(_boss.global_position + Vector2(0, -40), def.title, Color(1.0, 0.7, 0.2))
 
 
@@ -270,7 +273,8 @@ func _on_boss_died(_pos: Vector2) -> void:
 	if is_instance_valid(_boss_ui):
 		_boss_ui.queue_free()
 	_boss_bar = null
-	_boss = null  # still a valid node until freed (the Brute plays a death anim)
+	_boss = null
+	Music.play("explore", 2.0)  # still a valid node until freed (the Brute plays a death anim)
 
 
 func _emit_objective() -> void:

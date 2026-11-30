@@ -188,7 +188,7 @@ func _pick(index: int) -> void:
 		return
 	var u := _choices[index]
 	RunState.apply(u)
-	Sfx.play("sword_slice", Vector2.INF, false)
+	Sfx.play("upgrade_pick", Vector2.INF, false)
 	_finish(u)
 
 
