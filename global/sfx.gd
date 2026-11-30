@@ -28,6 +28,9 @@ const LIBRARY: Dictionary = {
 	"defeat": preload("res://assets/audio/sfx/gen/defeat.wav"),
 	"victory": preload("res://assets/audio/sfx/gen/victory.wav"),
 	"hurt": preload("res://assets/audio/sfx/hurt.wav"),
+	"block": preload("res://assets/audio/sfx/gen/block.wav"),
+	"heal": preload("res://assets/audio/sfx/gen/heal.wav"),
+	"summon": preload("res://assets/audio/sfx/gen/summon.wav"),
 	# An Array picks a random variant each time.
 	"footstep": [preload("res://assets/audio/sfx/gen/footstep_0.wav"), preload("res://assets/audio/sfx/gen/footstep_1.wav"), preload("res://assets/audio/sfx/gen/footstep_2.wav")],
 }

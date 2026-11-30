@@ -21,6 +21,11 @@ static func all() -> Array[Dictionary]:
 			{"id": "head_start", "title": "Head Start", "description": "Begin each run with a random common upgrade.", "cost": 90, "requires": "", "category": "power"},
 			{"id": "bone_collector", "title": "Bone Collector", "description": "Collect 25% more bones.", "cost": 100, "requires": "", "category": "power"},
 			{"id": "arsenal", "title": "Forbidden Arsenal", "description": "Adds Vampiric Edge, Glass Cannon and Thunder Dash to the upgrade pool.", "cost": 150, "requires": "", "category": "variety"},
+			# Skins: cosmetic only. "skin" = palette for the blue team colour.
+			{"id": "skin_crimson", "title": "Crimson Knight", "description": "A knight in blood-red colours.", "cost": 60, "requires": "", "category": "skin", "skin": {"hue": 0.99, "sat": 1.0, "val": 0.95}},
+			{"id": "skin_emerald", "title": "Emerald Knight", "description": "Forest-green colours.", "cost": 60, "requires": "", "category": "skin", "skin": {"hue": 0.36, "sat": 1.0, "val": 0.9}},
+			{"id": "skin_gold", "title": "Gold Knight", "description": "Gleaming gold. Show off.", "cost": 120, "requires": "", "category": "skin", "skin": {"hue": 0.12, "sat": 1.0, "val": 1.15}},
+			{"id": "skin_shadow", "title": "Shadow Knight", "description": "Black steel. Earned in the dark.", "cost": 160, "requires": "", "category": "skin", "skin": {"hue": 0.72, "sat": 0.25, "val": 0.45}},
 		]
 	return _all
 

@@ -253,6 +253,26 @@ def victory():
     return mix(lead, chord, gains=[0.7, 0.6])
 
 
+def block():
+    # Shield block: bright metallic clang with a short noisy attack.
+    clang = mix(*[exp_decay(tone(f, 0.4), 0.07) for f in (880, 1390, 2250, 3010)], gains=[1.0, 0.7, 0.5, 0.3])
+    hit = exp_decay(highpass(noise(0.05), 1500), 0.01)
+    return mix(clang, hit, gains=[1.0, 0.8])
+
+
+def heal():
+    # Shaman heal: soft rising shimmer.
+    parts = [offset(exp_decay(tone(note(n), 0.5, "sine", vibrato=0.01, vib_rate=7), 0.25), i * 0.05) for i, n in enumerate((79, 83, 86, 91))]
+    return mix(*parts)
+
+
+def summon():
+    # Enemies appear: low rising whoosh with a hollow tone.
+    whoosh = envelope(lowpass(noise(0.7), 300, 1600), 0.3, 0.4)
+    hum = envelope(tone(110, 0.7, "tri", freq_end=165), 0.25, 0.45)
+    return mix(whoosh, hum, gains=[0.8, 0.5])
+
+
 def main():
     for v in range(3):
         write("footstep_%d" % v, footstep(v), peak=0.5)
@@ -268,6 +288,9 @@ def main():
     write("crit", crit(), peak=0.55)
     write("defeat", defeat(), peak=0.75)
     write("victory", victory(), peak=0.75)
+    write("block", block(), peak=0.6)
+    write("heal", heal(), peak=0.55)
+    write("summon", summon(), peak=0.5)
 
 
 if __name__ == "__main__":

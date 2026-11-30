@@ -60,6 +60,25 @@ static func give_flash_material(item: CanvasItem) -> ShaderMaterial:
 	return mat
 
 
+static func set_palette(item: CanvasItem, source_hue: float, target_hue: float, sat_mult: float = 1.0, val_mult: float = 1.0, hue_width: float = 0.12) -> void:
+	# Recolour the sprite's team colour (see hit_flash.gdshader).
+	var mat := item.material as ShaderMaterial
+	if mat == null:
+		mat = give_flash_material(item)
+	mat.set_shader_parameter("swap_enabled", true)
+	mat.set_shader_parameter("source_hue", source_hue)
+	mat.set_shader_parameter("target_hue", target_hue)
+	mat.set_shader_parameter("sat_mult", sat_mult)
+	mat.set_shader_parameter("val_mult", val_mult)
+	mat.set_shader_parameter("hue_width", hue_width)
+
+
+static func clear_palette(item: CanvasItem) -> void:
+	var mat := item.material as ShaderMaterial
+	if mat:
+		mat.set_shader_parameter("swap_enabled", false)
+
+
 static func flash(item: CanvasItem, color: Color = Color.WHITE, duration: float = 0.14) -> void:
 	var mat := item.material as ShaderMaterial
 	if mat == null or mat.shader != HIT_FLASH_SHADER:

@@ -37,12 +37,15 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
   |  **Warrior** | Walks up and swings hard | Hit first, dash out, finish the combo |
   |  **Goblin** | Keeps its distance and throws | Sidestep the throw, then close in |
   |  **Lizardman** | Marks a red line, then charges | Dodge the charge and punish the stun |
+  |  **Shield Knight** | Blocks every hit from the front, turns slowly | Get behind it, or smash the guard with your heavy third hit |
+  |  **Goblin Shaman** | Casts homing orbs and heals its friends | Kill it first; sidestep the orbs |
   |  **Spear turrets** | Fire spears from the pillars | Keep moving |
 
 - **Champions:** a mini-boss guards the end of every floor (Goblin Chief, Lizard Brute, Warrior Champion). They enrage at half health, and beating one earns a rare upgrade.
 - **Bosses** in the Deep Halls and the Final Chamber.
 - **Feedback:** damage numbers, hit sparks, screen shake and a short freeze on kills.
 - **Keyboard + mouse or gamepad**, with full menu navigation on a controller.
+- **Skins:** unlock Crimson, Emerald, Gold and Shadow knights at the Camp.
 - **The Camp:** every enemy drops bones, and you keep them when you die. Spend them on permanent unlocks: more HP, extra rerolls, a head start, and the Forbidden Arsenal of new upgrades.
 - **Saves your stats:** best time, wins, total kills and deepest level reached.
 - **Accessibility options:** turn off screen shake and the slow-motion effects.
