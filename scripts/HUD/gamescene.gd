@@ -30,6 +30,7 @@ var _advance_pending: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_start_game_music()
+	_build_vignette()
 	_player_data.game_over.connect(_on_game_over)
 	current_level = _find_level_node()
 	_make_pausable(current_level)
@@ -208,8 +209,52 @@ func _find_level_node() -> Node2D:
 	return null
 
 
-func _apply_floor_tint(_level: Node) -> void:
-	pass
+func _apply_floor_tint(level: Node) -> void:
+	# Darken the world and light every candle. Runs for generated rooms and
+	# the hand-made levels alike (both have a "candles" TileMapLayer).
+	if level == null:
+		return
+	var dark := CanvasModulate.new()
+	dark.name = "Darkness"
+	dark.color = Visuals.AMBIENT
+	level.add_child(dark)
+	var candles := level.find_child("candles", false, false) as TileMapLayer
+	if candles == null:
+		return
+	var placed: Array[Vector2] = []
+	for cell in candles.get_used_cells():
+		var pos := candles.map_to_local(cell)
+		var near := false
+		for q in placed:
+			if q.distance_to(pos) < 72.0:
+				near = true
+				break
+		if near:
+			continue
+		placed.append(pos)
+		Visuals.add_light(candles, pos, Visuals.CANDLE_COLOR, 190.0, 0.85, true)
+
+
+func _build_vignette() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	layer.name = "Vignette"
+	var rect := TextureRect.new()
+	var g := Gradient.new()
+	# Set offsets/colors together: add_point() re-sorts, so set_color(i) is fragile.
+	g.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.42)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.05, 0.5)
+	rect.texture = tex
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(rect)
+	add_child(layer)
 
 
 func _connect_player_to_hud() -> void:

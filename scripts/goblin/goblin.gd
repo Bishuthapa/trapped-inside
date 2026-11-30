@@ -14,6 +14,12 @@ const PROJECTILE_SCENE: PackedScene = preload("res://effects/turret_arrow.tscn")
 const BOSS_FAN_SPREAD: float = 0.28  # radians between projectiles
 
 
+func _setup_visuals() -> void:
+	super._setup_visuals()
+	# The goblin carries a torch: a small warm flickering light.
+	Visuals.add_light(self, Vector2(0, -40), Color(1.0, 0.6, 0.3), 150.0, 0.7, true)
+
+
 func _determine_next_state() -> State:
 	if _is_attacking:
 		return State.ATTACK
