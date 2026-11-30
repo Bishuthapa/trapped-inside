@@ -285,5 +285,6 @@ func death() -> void:
 	var effects := _get_effects_node()
 	if effects:
 		_maybe_drop_heart(effects, death_pos)
+		_drop_bones(effects, death_pos)
 	_trigger_kill_hitstop()
 	queue_free()

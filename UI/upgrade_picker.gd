@@ -11,7 +11,7 @@ const FONT: FontFile = preload("res://UI/PirataOne-Regular.ttf")
 const CARD_SIZE: Vector2 = Vector2(320, 380)
 
 var _choices: Array[UpgradeData] = []
-var _rerolls_left: int = RunState.REROLLS_PER_PICK
+var _rerolls_left: int = RunState.rerolls_per_pick
 var _cards_box: HBoxContainer
 var _reroll_button: Button
 var _done: bool = false

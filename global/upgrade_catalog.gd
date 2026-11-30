@@ -31,6 +31,10 @@ static func all() -> Array[UpgradeData]:
 			# --- Legendary ---
 			UpgradeData.make("second_wind", "Second Wind", "Restore one lost life.", L, 1, {"restore_life": 1}),
 			UpgradeData.make("blade_dance", "Blade Dance", "Swing 30% faster and move 10% faster.", L, 1, {"attack_speed_mult": 0.3, "move_speed_mult": 0.1}),
+			# --- Forbidden Arsenal (Camp unlock) ---
+			UpgradeData.make("vampiric_edge", "Vampiric Edge", "Heal 4% of all sword damage you deal.", R, 2, {"lifesteal": 0.04}, "arsenal"),
+			UpgradeData.make("glass_cannon", "Glass Cannon", "+50% damage, but -40 max HP.", R, 1, {"damage_mult": 0.5, "max_hp_loss": 40}, "arsenal"),
+			UpgradeData.make("thunder_dash", "Thunder Dash", "Your dash deals 45 damage to enemies you pass through.", L, 1, {"dash_damage": 45.0}, "arsenal"),
 		]
 	return _all
 

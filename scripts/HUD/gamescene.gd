@@ -54,6 +54,7 @@ func _wire_pause_menu() -> void:
 
 
 func _on_pause_restart_requested() -> void:
+	RunState.bank_bones(false)  # keep what was collected
 	# Prefer letting scenehandler own the transition (proper main-menu flow),
 	# but fall back to a plain scene reload when this level is run standalone
 	# (e.g. F6 "play current scene" in the editor) and no scenehandler exists.
@@ -66,6 +67,7 @@ func _on_pause_restart_requested() -> void:
 
 
 func _on_pause_quit_to_menu() -> void:
+	RunState.bank_bones(false)
 	var scene_handler: Node = get_tree().root.get_node_or_null("scenehandler")
 	if scene_handler and scene_handler.has_method("go_to_main_menu"):
 		scene_handler.go_to_main_menu()
@@ -268,6 +270,7 @@ func _on_game_over() -> void:
 
 	_player_data.mark_run_ended()
 	SaveData.record_run_ended(false, _player_data.enemies_killed, _player_data.get_run_time_seconds())
+	RunState.bank_bones(false)
 	get_tree().paused = true
 	_game_over_ui = GAME_OVER_SCENE.instantiate()
 	$UI.add_child(_game_over_ui)
@@ -290,6 +293,7 @@ func _on_level_completed() -> void:
 		return
 	_player_data.mark_run_ended()
 	SaveData.record_run_ended(true, _player_data.enemies_killed, _player_data.get_run_time_seconds())
+	RunState.bank_bones(true)
 	get_tree().paused = true
 	_game_complete_ui = GAME_COMPLETE_SCENE.instantiate()
 	$UI.add_child(_game_complete_ui)
