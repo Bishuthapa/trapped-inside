@@ -13,8 +13,34 @@ func _ready():
 	setting.visible = false
 	how_to_play.visible = false
 	_add_accessibility_toggles()
+	_add_camp_button()
 	UIFocus.setup(self)
 	UIFocus.focus_first.call_deferred(v_box_container)
+
+
+func _add_camp_button() -> void:
+	# Clone the How To Play button so the Camp matches the menu style.
+	var template: TextureButton = v_box_container.get_node("howtoplay")
+	var camp := template.duplicate(Node.DUPLICATE_USE_INSTANTIATION) as TextureButton
+	camp.name = "camp"
+	for c in camp.get_signal_connection_list("pressed"):
+		camp.pressed.disconnect(c.callable)
+	camp.get_node("Label").text = "CAMP"
+	v_box_container.add_child(camp)
+	v_box_container.move_child(camp, v_box_container.get_node("new game").get_index() + 1)
+	camp.pressed.connect(_open_camp)
+	# Five buttons: shrink them a little so the column still fits the screen.
+	for b in v_box_container.get_children():
+		if b is TextureButton:
+			b.custom_minimum_size.y = 120
+
+
+func _open_camp() -> void:
+	var camp := Control.new()
+	camp.set_script(preload("res://UI/camp.gd"))
+	v_box_container.visible = false
+	camp.closed.connect(func() -> void: _show_main_panel())
+	add_child(camp)
 
 
 func _add_accessibility_toggles() -> void:

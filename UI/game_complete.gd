@@ -39,4 +39,4 @@ func _on_restart_pressed() -> void:
 func _run_summary() -> String:
 	var titles: Array[String] = RunState.picked_titles()
 	var upgrades := ", ".join(titles) if not titles.is_empty() else "none"
-	return "\nUpgrades: %s\nSeed: %d" % [upgrades, RunState.run_seed]
+	return "\nUpgrades: %s\nBones earned: %d  (total %d — spend them at the Camp)\nSeed: %d" % [upgrades, RunState.last_run_bones, SaveData.get_bones(), RunState.run_seed]

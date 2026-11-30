@@ -20,9 +20,10 @@ const RARITY_COLORS: Array[Color] = [
 @export var rarity: Rarity = Rarity.COMMON
 @export var max_stacks: int = 1
 @export var effects: Dictionary = {}
+@export var unlock_id: String = ""  # Camp unlock needed before it can be offered
 
 
-static func make(p_id: String, p_title: String, p_description: String, p_rarity: Rarity, p_max_stacks: int, p_effects: Dictionary) -> UpgradeData:
+static func make(p_id: String, p_title: String, p_description: String, p_rarity: Rarity, p_max_stacks: int, p_effects: Dictionary, p_unlock_id: String = "") -> UpgradeData:
 	var u := UpgradeData.new()
 	u.id = p_id
 	u.title = p_title
@@ -30,6 +31,7 @@ static func make(p_id: String, p_title: String, p_description: String, p_rarity:
 	u.rarity = p_rarity
 	u.max_stacks = p_max_stacks
 	u.effects = p_effects
+	u.unlock_id = p_unlock_id
 	return u
 
 
