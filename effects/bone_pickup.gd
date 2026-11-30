@@ -17,6 +17,7 @@ var _magnet: bool = false
 
 
 func _ready() -> void:
+	add_to_group("bones")
 	z_index = 5
 	# Small random burst so several bones fan out instead of stacking.
 	_velocity = Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(90.0, 180.0)
@@ -45,6 +46,12 @@ func _physics_process(delta: float) -> void:
 	global_position += _velocity * delta
 	_velocity = _velocity.move_toward(Vector2.ZERO, 420.0 * delta)
 	queue_redraw()
+
+
+func attract() -> void:
+	# Room cleared: every bone on the floor flies to the player.
+	_magnet = true
+	_age = maxf(_age, 0.4)
 
 
 func _collect() -> void:
