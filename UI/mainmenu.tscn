@@ -264,9 +264,9 @@ anchor_top = 0.5
 anchor_right = 0.665
 anchor_bottom = 0.5
 offset_left = -323.5
-offset_top = -375.0
+offset_top = -400.0
 offset_right = 365.5
-offset_bottom = 245.0
+offset_bottom = 400.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -337,24 +337,24 @@ bus = &"sfx"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Setting" unique_id=835894019]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -256.5
-offset_top = -183.0
-offset_right = 238.5
-offset_bottom = 84.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = 120.0
+offset_right = -70.0
+offset_bottom = -170.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 50
+theme_override_constants/separation = 22
+alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Setting/VBoxContainer" unique_id=1509810174]
 layout_mode = 2
 theme_override_constants/separation = 44
 
 [node name="Label" type="Label" parent="Setting/VBoxContainer/HBoxContainer" unique_id=1658516773]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_81nvf")
 theme_override_font_sizes/font_size = 40
@@ -378,6 +378,7 @@ layout_mode = 2
 theme_override_constants/separation = 44
 
 [node name="Label" type="Label" parent="Setting/VBoxContainer/HBoxContainer2" unique_id=1307722436]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_81nvf")
 theme_override_font_sizes/font_size = 40

@@ -81,12 +81,20 @@ func _add_accessibility_toggles() -> void:
 			toggle.add_theme_font_override("font", template.get_theme_font("font"))
 			toggle.add_theme_font_size_override("font_size", template.get_theme_font_size("font_size"))
 		toggle.toggled.connect(func(on: bool) -> void: SaveData.set_setting(entry[0], on))
+		if template:
+			toggle.size_flags_horizontal = template.size_flags_horizontal
 		options_box.add_child(toggle)
+	# A small gap, then the replay button centred under the toggles.
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 8)
+	options_box.add_child(gap)
 	var replay := Button.new()
 	replay.text = "Replay intro on next run"
+	replay.custom_minimum_size = Vector2(420, 56)
+	replay.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if template:
 		replay.add_theme_font_override("font", template.get_theme_font("font"))
-		replay.add_theme_font_size_override("font_size", template.get_theme_font_size("font_size"))
+		replay.add_theme_font_size_override("font_size", 32)
 	replay.pressed.connect(func() -> void:
 		SaveData.set_setting("intro_seen", false)
 		replay.text = "Intro will play next run")
