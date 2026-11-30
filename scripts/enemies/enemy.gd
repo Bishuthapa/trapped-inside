@@ -65,6 +65,7 @@ func _ready() -> void:
 
 
 func _setup_visuals() -> void:
+	add_to_group("enemies")
 	Visuals.give_flash_material(_visual())
 	Visuals.add_shadow(self, 50.0, 15.0, -2.0)
 

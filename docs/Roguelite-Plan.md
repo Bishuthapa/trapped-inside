@@ -85,7 +85,8 @@ daily-seed mode is possible later.
 - [x] Damage numbers, hit particles
 - [x] Distinct enemy behaviors (ranged goblin, charging lizard)
 - [ ] Playtest and tune numbers in docs/Balance.md
-- [ ] Shield enemy, multi-phase bosses
+- [x] Shield enemy (Shield Knight) + Goblin Shaman support enemy
+- [ ] Multi-phase bosses
 
 ### M2 — Run structure (the roguelite itself)
 - [x] `RunState` autoload: seed, picked upgrades, stat modifiers (player reads them directly, no separate `PlayerStats`)

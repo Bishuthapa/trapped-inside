@@ -96,6 +96,7 @@ func _ready() -> void:
 
 func _setup_visuals() -> void:
 	Visuals.give_flash_material($Sprite2D)
+	apply_skin(str(SaveData.get_setting("skin")))
 	Visuals.add_shadow(self, 46.0, 14.0, -2.0)
 	# A soft light that follows the knight, so the darkest corners stay readable.
 	Visuals.add_light(self, Vector2(0, -30), Color(0.95, 0.9, 1.0), 300.0, 0.75)
@@ -103,6 +104,15 @@ func _setup_visuals() -> void:
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 7.0
 	_add_dust_motes()
+
+
+func apply_skin(skin_id: String) -> void:
+	# Player skins recolour the blue team colour (UnlockCatalog "skin" entries).
+	var skin: Dictionary = UnlockCatalog.by_id(skin_id).get("skin", {})
+	if skin.is_empty():
+		Visuals.clear_palette($Sprite2D)
+		return
+	Visuals.set_palette($Sprite2D, 0.55, skin.hue, skin.sat, skin.val, 0.12)
 
 
 func _add_dust_motes() -> void:
@@ -601,7 +611,14 @@ func _on_hit_box_area_entered(area: Area2D) -> void:
 	var dmg := int(round(damage))
 
 	var target_pos: Vector2 = (target as Node2D).global_position if target is Node2D else global_position
-	target.take_damage(dmg, global_position)
+	if target.has_method("receive_hit"):
+		# Shield Knight: heavy hits (finisher / empowered) can break its guard.
+		target.receive_hit(dmg, global_position, finisher or empowered)
+		if target.get("last_hit_blocked"):
+			_shake_camera(3.0, 0.1)
+			return
+	else:
+		target.take_damage(dmg, global_position)
 	var steal := int(dmg * RunState.mod("lifesteal"))
 	if steal > 0:
 		_player_data.heal(steal)
