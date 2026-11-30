@@ -275,7 +275,7 @@ def summon():
 
 def main():
     for v in range(3):
-        write("footstep_%d" % v, footstep(v), peak=0.5)
+        write("footstep_%d" % v, footstep(v), peak=0.28)
     write("dash", dash(), peak=0.6)
     write("pickup", pickup(), peak=0.35)
     write("heart", heart(), peak=0.6)
