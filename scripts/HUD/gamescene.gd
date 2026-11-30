@@ -16,7 +16,6 @@ const FLOOR_TINT: Color = Color(1.08, 1.05, 0.98, 1.0)
 
 @onready var HUD: Control = $UI/HUD
 @onready var _pause_menu: CanvasLayer = $UI/pause
-@onready var _game_music: AudioStreamPlayer = $UI/GameMusic
 @onready var _player_data: PlayerDataService = get_node("/root/PlayerData")
 var current_level: Node2D
 var _is_loading: bool = false
@@ -29,10 +28,10 @@ var _advance_pending: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_start_game_music()
 	_build_vignette()
 	_player_data.game_over.connect(_on_game_over)
 	current_level = _find_level_node()
+	_start_game_music()
 	_make_pausable(current_level)
 	_apply_floor_tint(current_level)
 	_record_level_reached()
@@ -78,11 +77,17 @@ func _on_pause_quit_to_menu() -> void:
 
 
 func _start_game_music() -> void:
-	var stream := preload("res://sound/flutemusic.mp3").duplicate() as AudioStreamMP3
-	stream.loop = true
-	_game_music.stream = stream
-	if not _game_music.playing:
-		_game_music.play()
+	_update_music()
+
+
+func _update_music() -> void:
+	# Epic track for champion rooms and the finales with bosses (floors 2-3),
+	# flute elsewhere. The room's _ready runs before this, so ask it directly.
+	var champion_room: bool = current_level != null and current_level.has_method("is_boss_room") and current_level.is_boss_room()
+	if champion_room or (RunState.is_finale() and RunState.floor_index >= 2):
+		Music.play("boss")
+	else:
+		Music.play("explore")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -168,6 +173,7 @@ func _swap_level(level_scene_path: String) -> void:
 
 	await get_tree().process_frame
 	_record_level_reached()
+	_update_music()
 	_connect_player_to_hud()
 	_connect_level_events()
 
@@ -316,6 +322,8 @@ func _on_game_over() -> void:
 	_player_data.mark_run_ended()
 	SaveData.record_run_ended(false, _player_data.enemies_killed, _player_data.get_run_time_seconds())
 	RunState.bank_bones(false)
+	Music.stop(0.6)
+	Sfx.play("defeat", Vector2.INF, false)
 	get_tree().paused = true
 	_game_over_ui = GAME_OVER_SCENE.instantiate()
 	$UI.add_child(_game_over_ui)
@@ -339,6 +347,8 @@ func _on_level_completed() -> void:
 	_player_data.mark_run_ended()
 	SaveData.record_run_ended(true, _player_data.enemies_killed, _player_data.get_run_time_seconds())
 	RunState.bank_bones(true)
+	Music.stop(0.6)
+	Sfx.play("victory", Vector2.INF, false)
 	get_tree().paused = true
 	_game_complete_ui = GAME_COMPLETE_SCENE.instantiate()
 	$UI.add_child(_game_complete_ui)

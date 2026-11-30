@@ -15,8 +15,21 @@ const LIBRARY: Dictionary = {
 	"hit_large": preload("res://assets/audio/sfx/large_enemy_hit.mp3"),
 	"turret_fire": preload("res://assets/audio/sfx/goblin_fire_attack.wav"),
 	"turret_hit": preload("res://assets/audio/sfx/hit.wav"),
-	"pickup": preload("res://sound/click.mp3"),
-	"unlock": preload("res://assets/audio/sfx/sword_slice.mp3"),
+	"pickup": preload("res://assets/audio/sfx/gen/pickup.wav"),
+	"unlock": preload("res://assets/audio/sfx/gen/unlock.wav"),
+	"heart": preload("res://assets/audio/sfx/gen/heart.wav"),
+	"dash": preload("res://assets/audio/sfx/gen/dash.wav"),
+	"upgrade_pick": preload("res://assets/audio/sfx/gen/upgrade_pick.wav"),
+	"door_open": preload("res://assets/audio/sfx/gen/door_open.wav"),
+	"enrage": preload("res://assets/audio/sfx/gen/enrage.wav"),
+	"champion_horn": preload("res://assets/audio/sfx/gen/champion_horn.wav"),
+	"perfect_dodge": preload("res://assets/audio/sfx/gen/perfect_dodge.wav"),
+	"crit": preload("res://assets/audio/sfx/gen/crit.wav"),
+	"defeat": preload("res://assets/audio/sfx/gen/defeat.wav"),
+	"victory": preload("res://assets/audio/sfx/gen/victory.wav"),
+	"hurt": preload("res://assets/audio/sfx/hurt.wav"),
+	# An Array picks a random variant each time.
+	"footstep": [preload("res://assets/audio/sfx/gen/footstep_0.wav"), preload("res://assets/audio/sfx/gen/footstep_1.wav"), preload("res://assets/audio/sfx/gen/footstep_2.wav")],
 }
 
 
@@ -26,7 +39,8 @@ func _ready() -> void:
 
 
 func play(sound_name: String, world_pos: Vector2 = Vector2.INF, jitter: bool = true) -> void:
-	var stream: AudioStream = LIBRARY.get(sound_name)
+	var entry = LIBRARY.get(sound_name)
+	var stream: AudioStream = entry.pick_random() if entry is Array else entry
 	if stream == null:
 		push_warning("Sfx: unknown sound '%s'" % sound_name)
 		return

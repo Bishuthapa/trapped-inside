@@ -30,6 +30,7 @@ func _on_body_entered(body: Node2D) -> void:
 	var player_data: Node = get_node_or_null("/root/PlayerData")
 	if player_data:
 		player_data.heal(heal_amount)
+	Sfx.play("heart", global_position)
 	# Quick pop feedback, then free.
 	var pop := create_tween()
 	pop.tween_property(self, "scale", Vector2(1.4, 1.4), 0.08)
