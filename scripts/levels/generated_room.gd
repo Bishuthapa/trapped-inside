@@ -108,8 +108,10 @@ func _set_exit_open(open: bool) -> void:
 	if not open:
 		door.self_modulate = Color(tint.r * LOCKED_DIM, tint.g * LOCKED_DIM, tint.b * LOCKED_DIM, 1.0)
 		return
-	# Brighten and pulse so the open exit is easy to spot.
+	# Brighten and pulse so the open exit is easy to spot, with a light.
 	door.self_modulate = tint
+	var door_rect: Rect2 = layout.door_rect
+	Visuals.add_light(self, door_rect.get_center() + Vector2(0, -8), Color(0.75, 0.95, 1.0), 260.0, 1.1, true)
 	var pulse := door.create_tween().set_loops()
 	pulse.tween_property(door, "self_modulate", tint * 1.35, 0.6).set_trans(Tween.TRANS_SINE)
 	pulse.tween_property(door, "self_modulate", tint, 0.6).set_trans(Tween.TRANS_SINE)

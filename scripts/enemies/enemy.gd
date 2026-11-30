@@ -61,6 +61,12 @@ func _ready() -> void:
 	hitpoints = max_hitpoints
 	health_bar.max_value = max_hitpoints
 	health_bar.value = hitpoints
+	_setup_visuals()
+
+
+func _setup_visuals() -> void:
+	Visuals.give_flash_material(_visual())
+	Visuals.add_shadow(self, 50.0, 15.0, -2.0)
 
 
 # --- Overridable visual hooks (Lizardman overrides these) ---
@@ -331,10 +337,7 @@ func _flash_hit() -> void:
 	var sprite := _visual()
 	if sprite == null:
 		return
-	sprite.modulate = Color(1.5, 0.6, 0.6)
-	await get_tree().create_timer(0.08).timeout
-	if is_instance_valid(sprite):
-		sprite.modulate = Color.WHITE
+	Visuals.flash(sprite)
 
 
 func _telegraph_attack() -> void:
