@@ -109,7 +109,7 @@ func _setup_visuals() -> void:
 func apply_skin(skin_id: String) -> void:
 	# Player skins recolour the blue team colour (UnlockCatalog "skin" entries).
 	var skin: Dictionary = UnlockCatalog.by_id(skin_id).get("skin", {})
-	if skin.is_empty():
+	if skin.is_empty() or not SaveData.is_unlocked(skin_id):
 		Visuals.clear_palette($Sprite2D)
 		return
 	Visuals.set_palette($Sprite2D, 0.55, skin.hue, skin.sat, skin.val, 0.12)
@@ -617,6 +617,7 @@ func _on_hit_box_area_entered(area: Area2D) -> void:
 		if target.get("last_hit_blocked"):
 			_shake_camera(3.0, 0.1)
 			return
+		dmg = int(target.get("last_damage_taken"))
 	else:
 		target.take_damage(dmg, global_position)
 	var steal := int(dmg * RunState.mod("lifesteal"))

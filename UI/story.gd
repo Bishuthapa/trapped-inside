@@ -80,6 +80,10 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _done:
+		# Still fading out: swallow input so it can't reach the pause menu or
+		# a focused main-menu button underneath.
+		if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+			get_viewport().set_input_as_handled()
 		return
 	var skip: bool = event.is_action_pressed("ui_cancel") or event.is_action_pressed("escape") \
 		or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)

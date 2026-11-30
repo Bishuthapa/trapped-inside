@@ -114,6 +114,12 @@ func bank_bones(won: bool) -> int:
 	return last_run_bones
 
 
+func _notification(what: int) -> void:
+	# Closing the window mid-run still keeps the bones collected so far.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and bones_this_run > 0:
+		bank_bones(false)
+
+
 func _apply_debug_start() -> void:
 	# Playtesting shortcut, debug builds only: run the game with
 	#   godot --path . -- --start-room=2.3
