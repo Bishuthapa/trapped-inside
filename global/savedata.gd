@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"screen_shake": true,
 	"hitstop": true,
 	"skin": "",  # equipped player skin id ("" = classic blue)
+	"intro_seen": false,
 }
 
 const DEFAULT_STATS: Dictionary = {
