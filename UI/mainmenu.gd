@@ -117,7 +117,7 @@ func _on_exit_mouse_entered() -> void:
 	$TextureRect/CenterContainer/VBoxContainer/exit/hover3.play()
 
 func _on_ready() -> void:
-	$AudioStreamPlayer2D.play()
+	Music.play("menu", 1.5)
 
 func _on_animation_player_ready() -> void:
 	$AnimationPlayer.play("fadein")
