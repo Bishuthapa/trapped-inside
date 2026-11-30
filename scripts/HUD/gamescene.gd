@@ -24,6 +24,7 @@ var _game_complete_ui: CanvasLayer
 var _loading_ui: CanvasLayer
 var _upgrade_picker: CanvasLayer
 var _advance_pending: bool = false
+var _completing: bool = false  # ending story is playing
 
 
 func _ready() -> void:
@@ -138,7 +139,9 @@ func _transition_to_level(level_scene_path: String, duration: float = TRANSITION
 
 	_loading_ui = LOADING_SCENE.instantiate() as CanvasLayer
 	if _loading_ui.has_method("set_message"):
-		_loading_ui.set_message(_get_loading_message(level_scene_path))
+		_loading_ui.set_message(_get_loading_message(level_scene_path) + "\n" + Tips.random())
+	if _loading_ui.has_method("set_duration"):
+		_loading_ui.set_duration(duration)
 	$UI.add_child(_loading_ui)
 
 	ResourceLoader.load_threaded_request(level_scene_path)
@@ -342,14 +345,21 @@ func _on_game_over_return_to_menu() -> void:
 
 
 func _on_level_completed() -> void:
-	if _game_complete_ui and is_instance_valid(_game_complete_ui):
+	if _completing or (_game_complete_ui and is_instance_valid(_game_complete_ui)):
 		return
+	_completing = true
 	_player_data.mark_run_ended()
 	SaveData.record_run_ended(true, _player_data.enemies_killed, _player_data.get_run_time_seconds())
 	RunState.bank_bones(true)
 	Music.stop(0.6)
 	Sfx.play("victory", Vector2.INF, false)
 	get_tree().paused = true
+	# Short ending first; the results screen appears when it finishes.
+	var story := CanvasLayer.new()
+	story.set_script(preload("res://UI/story.gd"))
+	story.slides = story.ending_slides()
+	$UI.add_child(story)
+	await story.finished
 	_game_complete_ui = GAME_COMPLETE_SCENE.instantiate()
 	$UI.add_child(_game_complete_ui)
 	_game_complete_ui.return_to_menu_pressed.connect(_on_game_complete_return_to_menu)

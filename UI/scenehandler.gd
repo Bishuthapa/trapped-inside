@@ -25,7 +25,20 @@ func load_main_menu(_origin: String) -> void:
 	main_menu.exit_pressed.connect(exit_game)
 
 func new_game(_origin: String) -> void:
+	if not bool(SaveData.get_setting("intro_seen")):
+		_play_intro()
+		return
 	call_deferred("_begin_game")
+
+
+func _play_intro() -> void:
+	var story := CanvasLayer.new()
+	story.set_script(preload("res://UI/story.gd"))
+	story.slides = story.intro_slides()
+	story.finished.connect(func() -> void:
+		SaveData.set_setting("intro_seen", true)
+		call_deferred("_begin_game"))
+	add_child(story)
 
 
 func restart_game() -> void:
