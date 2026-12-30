@@ -94,9 +94,10 @@ daily-seed mode is possible later.
 - [x] Upgrade picker after each cleared room/wave: 3 cards, 1 reroll, mouse/keys/gamepad
 - [x] Seeded runs; seed and upgrades shown on the end screens
 - [x] Generated rooms (`RoomBuilder`): arenas built in code from the hand-made levels' tiles; size, pillar layout, candles and enemies come from the run seed
-- [x] Run structure: 3 floors x (3 generated rooms + the floor's hand-made level as its finale); floor tints blue / green / red
+- [x] Run structure: 3 floors x (4 generated rooms + the floor's hand-made level as its finale); floor tints blue / green / red
 - [x] Healing: full heal on a new floor, +20% between rooms
 - [x] Mini-boss in the last generated room of each floor: Goblin Chief / Lizard Brute / Warrior Champion, enrage at half HP, boss bar, rare-or-better reward pick and a guaranteed heart
+- [x] Door choice after the first two rooms: fight, elite, survival, treasure or rest; spike traps
 - [ ] HUD list of current upgrades
 
 ### M3 — Meta + identity

@@ -35,7 +35,6 @@ const COFFINS: Array[Rect2] = [Rect2(5, 69, 37, 27), Rect2(5, 101, 37, 27), Rect
 const TORCH_POST: Rect2 = Rect2(0, 16, 16, 48)
 const CANDLES: Array[Rect2] = [Rect2(161, 19, 12, 12), Rect2(177, 19, 14, 12)]
 const GRATE: Rect2 = Rect2(487, 202, 82, 79)
-const SMALL_GRATE: Rect2 = Rect2(496, 288, 32, 32)
 
 const PROP_TINT: Color = Color(2.0, 1.95, 2.0)
 
@@ -71,7 +70,7 @@ static func _ensure_tile(src: TileSetAtlasSource, at: Vector2i) -> void:
 		src.create_tile(at)
 
 
-static func paint_floor(l: TileMapLayer, rng: RandomNumberGenerator, w: int, h: int, floor_index: int, door_x: int, door_w: int) -> void:
+static func paint_floor(l: TileMapLayer, rng: RandomNumberGenerator, w: int, h: int, floor_index: int, door_xs: Array[int], door_w: int) -> void:
 	var f := clampi(floor_index - 1, 0, FLOOR_COLUMNS.size() - 1)
 	var plain: int = FLOOR_COLUMNS[f][0]
 	var cracked: int = FLOOR_COLUMNS[f][1]
@@ -91,10 +90,22 @@ static func paint_floor(l: TileMapLayer, rng: RandomNumberGenerator, w: int, h: 
 				_stamp(l, near, Vector2i(plain if rng.randf() < 0.5 else cracked, ROW_RUBBLE), Vector2i(2, 2))
 
 	# A path of big slabs from the entrance to the exit, with a few missing.
+	# With two exits it forks halfway up the room.
+	var middle := w / 2 - door_w / 2
+	var fork := h / 6 * 3
 	for y in range(0, h - 2, 3):
-		for x in range(door_x, door_x + door_w, 2):
-			if rng.randf() < 0.9:
-				_stamp(l, Vector2i(x, y), Vector2i(plain if rng.randf() < 0.7 else cracked, ROW_SLABS), Vector2i(2, 3))
+		var spans: Array[Vector2i] = []
+		if door_xs.size() == 1 or y > fork:
+			spans.append(Vector2i(middle, middle + door_w))
+		elif y == fork:
+			spans.append(Vector2i(door_xs[0], door_xs[-1] + door_w))
+		else:
+			for d in door_xs:
+				spans.append(Vector2i(d, d + door_w))
+		for span in spans:
+			for x in range(span.x, span.y, 2):
+				if rng.randf() < 0.9:
+					_stamp(l, Vector2i(x, y), Vector2i(plain if rng.randf() < 0.7 else cracked, ROW_SLABS), Vector2i(2, 3))
 
 
 static func _stamp(l: TileMapLayer, at: Vector2i, atlas: Vector2i, size: Vector2i) -> void:
@@ -127,15 +138,15 @@ static func pick_coffins(rng: RandomNumberGenerator, w: int, h: int, pillars: Ar
 	return out
 
 
-static func dress(parent: Node2D, rng: RandomNumberGenerator, w: int, h: int, coffins: Array[Rect2i], pillars: Array[Vector2i], door_x: int, door_w: int) -> void:
+static func dress(parent: Node2D, rng: RandomNumberGenerator, w: int, h: int, coffins: Array[Rect2i], pillars: Array[Vector2i], door_xs: Array[int], door_w: int, clutter: int, centre: Rect2i) -> void:
 	var root := Node2D.new()
 	root.name = "Props"
 	parent.add_child(root)
-	_grates(root, rng, w, h, coffins, pillars)
+	_grates(root, rng, w, h, coffins + [centre], pillars)
 	for r in coffins:
 		_coffin(root, rng, r)
-	_torch_posts(root, w, h, door_x, door_w)
-	_breakable_clusters(root, rng, w, h, door_x, door_w)
+	_torch_posts(root, w, h, door_xs, door_w)
+	_breakable_clusters(root, rng, w, h, door_xs, door_w, clutter)
 
 
 static func _sprite(parent: Node, tex: Texture2D, region: Rect2, base: Vector2, scale: float) -> Sprite2D:
@@ -151,11 +162,10 @@ static func _sprite(parent: Node, tex: Texture2D, region: Rect2, base: Vector2, 
 	return s
 
 
-static func _grates(root: Node2D, rng: RandomNumberGenerator, w: int, h: int, coffins: Array[Rect2i], pillars: Array[Vector2i]) -> void:
-	for i in rng.randi_range(1, 3):
-		var big := rng.randf() < 0.5
-		var region := GRATE if big else SMALL_GRATE
-		var size := Vector2i(6, 6) if big else Vector2i(3, 3)
+static func _grates(root: Node2D, rng: RandomNumberGenerator, w: int, h: int, coffins: Array, pillars: Array[Vector2i]) -> void:
+	# Only the big framed grate: the small one means "spike trap".
+	for i in rng.randi_range(0, 2):
+		var size := Vector2i(6, 6)
 		var at := Rect2i(Vector2i(rng.randi_range(3, w - 10), rng.randi_range(4, h - 10)), size)
 		var clear := true
 		for c in coffins:
@@ -165,7 +175,7 @@ static func _grates(root: Node2D, rng: RandomNumberGenerator, w: int, h: int, co
 			if at.grow(1).intersects(Rect2i(p, Vector2i(2, 4))):
 				clear = false
 		if clear:
-			_sprite(root, SHEET, region, Vector2(at.position.x + size.x * 0.5, at.end.y) * TILE, 1.0 if big else 1.4)
+			_sprite(root, SHEET, GRATE, Vector2(at.position.x + size.x * 0.5, at.end.y) * TILE, 1.0)
 
 
 static func _coffin(root: Node2D, rng: RandomNumberGenerator, r: Rect2i) -> void:
@@ -186,13 +196,15 @@ static func _coffin(root: Node2D, rng: RandomNumberGenerator, r: Rect2i) -> void
 		Visuals.add_light(body, Vector2(0, 0), Visuals.CANDLE_COLOR, 120.0, 0.8, true)
 
 
-static func _torch_posts(root: Node2D, w: int, h: int, door_x: int, door_w: int) -> void:
+static func _torch_posts(root: Node2D, w: int, h: int, door_xs: Array[int], door_w: int) -> void:
 	# Pairs: beside the exit, and along both side walls.
 	var spots: Array[Vector2] = [
-		Vector2(door_x - 2.0, 3.4), Vector2(door_x + door_w + 2.0, 3.4),
 		Vector2(1.6, h * 0.5), Vector2(w - 1.6, h * 0.5),
 		Vector2(1.6, h - 2.0), Vector2(w - 1.6, h - 2.0),
 	]
+	for d in door_xs:
+		spots.append(Vector2(d - 2.0, 3.4))
+		spots.append(Vector2(d + door_w + 2.0, 3.4))
 	for s in spots:
 		var base := s * TILE
 		_sprite(root, DECO, TORCH_POST, base, 1.7)
@@ -226,17 +238,21 @@ static func _flame(root: Node2D, at: Vector2) -> void:
 	root.add_child(p)
 
 
-static func _breakable_clusters(root: Node2D, rng: RandomNumberGenerator, w: int, h: int, door_x: int, door_w: int) -> void:
+static func _breakable_clusters(root: Node2D, rng: RandomNumberGenerator, w: int, h: int, door_xs: Array[int], door_w: int, clutter: int) -> void:
 	# Small piles against the walls, away from the exit and the entrance.
 	var used: Array[Vector2] = []
-	for i in rng.randi_range(5, 7):
+	for i in rng.randi_range(clutter - 1, clutter + 1):
 		var at := Vector2.ZERO
 		match rng.randi_range(0, 3):
 			0: at = Vector2(rng.randf_range(3, 5), rng.randf_range(4, h - 5))
 			1: at = Vector2(rng.randf_range(w - 5, w - 3), rng.randf_range(4, h - 5))
 			2: at = Vector2(rng.randf_range(5, w - 5), 3.0)
 			3: at = Vector2(rng.randf_range(5, w - 5), h - 1.5)
-		if at.x > door_x - 7 and at.x < door_x + door_w + 7:
+		# Exits are at the top, the entrance is bottom middle.
+		var keep_clear: Array[int] = [w / 2 - door_w / 2]
+		if at.y < h * 0.5:
+			keep_clear = door_xs
+		if keep_clear.any(func(d: int) -> bool: return at.x > d - 7 and at.x < d + door_w + 7):
 			continue
 		if used.any(func(u: Vector2) -> bool: return u.distance_to(at) < 7.0):
 			continue

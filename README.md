@@ -65,13 +65,25 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
 
 ##  The dungeon
 
-Every run is **3 floors**. Each floor is **3 randomly generated rooms**, then a hand-built finale:
+Every run is **3 floors**. Each floor is **4 randomly generated rooms**, then a hand-built finale:
 
 1. **Floor 1 → The Cells:** clear the guard room, take the key, find the door.
 2. **Floor 2 → The Deep Halls:** deeper inside, the air gets colder, and a champion guards the exit.
 3. **Floor 3 → The Final Chamber:** survive the waves, then face the last champion. Win and you're free.
 
-Clear a room, pick 1 of 3 upgrades, walk through the door. The run's seed decides the rooms and the upgrades on offer.
+After the first two rooms you choose between two doors:
+
+| Room | What happens | Reward |
+|---|---|---|
+| **Fight** | Kill everything, in waves | Upgrade |
+| **Elite** | Fewer enemies, but some are golden elites | Rare upgrade |
+| **Survive** | Enemies keep coming until the timer ends | Upgrade and bones |
+| **Treasure** | A chest inside a ring of spikes | Bones |
+| **Rest** | A healing well | 60% of your health back |
+
+The fourth room always holds the floor's champion. Watch the floor: spike traps hurt you *and* your enemies.
+
+Clear a room, pick 1 of 3 upgrades, walk through a door. The run's seed decides the rooms and the upgrades on offer.
 
 ## Play it
 

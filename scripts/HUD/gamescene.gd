@@ -87,10 +87,10 @@ func _start_game_music() -> void:
 
 
 func _update_music() -> void:
-	# Epic track for champion rooms and the finales with bosses (floors 2-3),
+	# Epic track for champion and survival rooms and the finales with bosses (floors 2-3),
 	# flute elsewhere. The room's _ready runs before this, so ask it directly.
 	var champion_room: bool = current_level != null and current_level.has_method("is_boss_room") and current_level.is_boss_room()
-	if champion_room or (RunState.is_finale() and RunState.floor_index >= 2):
+	if champion_room or RunState.room_kind == "survival" or (RunState.is_finale() and RunState.floor_index >= 2):
 		Music.play("boss")
 	else:
 		Music.play("explore")
@@ -309,7 +309,7 @@ func _on_room_cleared() -> void:
 		return
 	# A short beat first: banner, bones fly in, then the picker fades up.
 	_clear_beat = true
-	_show_clear_banner("Champion defeated!" if RunState.bonus_pick else "Room cleared!")
+	_show_clear_banner(current_level.clear_banner() if current_level.has_method("clear_banner") else "Room cleared!")
 	get_tree().call_group("bones", "attract")
 	# process_always = false: if the player pauses during the beat, it waits.
 	await get_tree().create_timer(CLEAR_BEAT_TIME, false).timeout
