@@ -146,6 +146,8 @@ func _animate_cards_in(start_delay: float) -> void:
 func _hover(card: Control, on: bool) -> void:
 	if _done or not is_instance_valid(card):
 		return
+	if on and _input_ready:
+		Sfx.play("ui_hover")
 	card.create_tween().tween_property(card, "scale", Vector2.ONE * (1.06 if on else 1.0), 0.12).set_trans(Tween.TRANS_SINE)
 
 
@@ -244,7 +246,7 @@ func _reroll() -> void:
 	_build_cards()
 	_animate_cards_in(0.0)
 	_update_reroll_text()
-	Sfx.play("sword_swing")
+	Sfx.play("card_flip")
 
 
 func _update_reroll_text() -> void:

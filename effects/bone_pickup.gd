@@ -57,7 +57,7 @@ func attract() -> void:
 func _collect() -> void:
 	var added: int = RunState.add_bones(value)
 	Juice.text_popup(global_position + Vector2(0, 60), "+%d bones" % added, Color(0.95, 0.92, 0.8))
-	Sfx.play("pickup", global_position)
+	Sfx.play("bone_pickup", global_position)
 	queue_free()
 
 

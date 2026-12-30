@@ -6,32 +6,75 @@ extends Node
 # if the node that triggered it is freed on the same frame (e.g. a dying enemy).
 
 const BUS: String = "sfx"
+const MIN_GAP_MS: int = 50  # the same sound twice at once is just louder, not better
 const PITCH_JITTER: float = 0.08  # +/- random pitch so repeated hits don't sound robotic
 
+# Built by tools/build_audio.py; sources in docs/CREDITS.md.
+# An Array picks a random variant each time.
 const LIBRARY: Dictionary = {
-	"sword_swing": preload("res://assets/audio/sfx/sword_swing.mp3"),
-	"sword_slice": preload("res://assets/audio/sfx/sword_slice.mp3"),
-	"hit": preload("res://assets/audio/sfx/normal_enemy_hit.mp3"),
-	"hit_large": preload("res://assets/audio/sfx/large_enemy_hit.mp3"),
-	"pickup": preload("res://assets/audio/sfx/gen/pickup.wav"),
-	"unlock": preload("res://assets/audio/sfx/gen/unlock.wav"),
-	"heart": preload("res://assets/audio/sfx/gen/heart.wav"),
-	"dash": preload("res://assets/audio/sfx/gen/dash.wav"),
-	"upgrade_pick": preload("res://assets/audio/sfx/gen/upgrade_pick.wav"),
-	"door_open": preload("res://assets/audio/sfx/gen/door_open.wav"),
-	"enrage": preload("res://assets/audio/sfx/gen/enrage.wav"),
-	"champion_horn": preload("res://assets/audio/sfx/gen/champion_horn.wav"),
-	"perfect_dodge": preload("res://assets/audio/sfx/gen/perfect_dodge.wav"),
-	"crit": preload("res://assets/audio/sfx/gen/crit.wav"),
-	"defeat": preload("res://assets/audio/sfx/gen/defeat.wav"),
-	"victory": preload("res://assets/audio/sfx/gen/victory.wav"),
-	"hurt": preload("res://assets/audio/sfx/hurt.wav"),
-	"block": preload("res://assets/audio/sfx/gen/block.wav"),
-	"heal": preload("res://assets/audio/sfx/gen/heal.wav"),
-	"summon": preload("res://assets/audio/sfx/gen/summon.wav"),
-	# An Array picks a random variant each time.
-	"footstep": [preload("res://assets/audio/sfx/gen/footstep_0.wav"), preload("res://assets/audio/sfx/gen/footstep_1.wav"), preload("res://assets/audio/sfx/gen/footstep_2.wav")],
+	# Player
+	"sword_swing": [preload("res://assets/audio/sfx/sword_swing_0.ogg"), preload("res://assets/audio/sfx/sword_swing_1.ogg"), preload("res://assets/audio/sfx/sword_swing_2.ogg")],
+	"sword_heavy": preload("res://assets/audio/sfx/sword_heavy.ogg"),
+	"hit": [preload("res://assets/audio/sfx/hit_0.ogg"), preload("res://assets/audio/sfx/hit_1.ogg"), preload("res://assets/audio/sfx/hit_2.ogg")],
+	"hit_large": preload("res://assets/audio/sfx/hit_large.ogg"),
+	"crit": preload("res://assets/audio/sfx/crit.ogg"),
+	"kill": preload("res://assets/audio/sfx/kill.ogg"),
+	"hurt": [preload("res://assets/audio/sfx/hurt_0.ogg"), preload("res://assets/audio/sfx/hurt_1.ogg")],
+	"player_death": preload("res://assets/audio/sfx/player_death.ogg"),
+	"dash": preload("res://assets/audio/sfx/dash.ogg"),
+	"perfect_dodge": preload("res://assets/audio/sfx/perfect_dodge.ogg"),
+	"footstep": [preload("res://assets/audio/sfx/footstep_0.ogg"), preload("res://assets/audio/sfx/footstep_1.ogg"), preload("res://assets/audio/sfx/footstep_2.ogg"), preload("res://assets/audio/sfx/footstep_3.ogg"), preload("res://assets/audio/sfx/footstep_4.ogg")],
+	# Enemy attacks: a warning, then the attack
+	"warn_blade": preload("res://assets/audio/sfx/warn_blade.ogg"),
+	"warn_fire": preload("res://assets/audio/sfx/warn_fire.ogg"),
+	"warn_magic": preload("res://assets/audio/sfx/warn_magic.ogg"),
+	"warrior_swing": preload("res://assets/audio/sfx/warrior_swing.ogg"),
+	"knight_swing": preload("res://assets/audio/sfx/knight_swing.ogg"),
+	"fireball_throw": preload("res://assets/audio/sfx/fireball_throw.ogg"),
+	"fireball_hit": preload("res://assets/audio/sfx/fireball_hit.ogg"),
+	"orb_cast": preload("res://assets/audio/sfx/orb_cast.ogg"),
+	"orb_hit": preload("res://assets/audio/sfx/orb_hit.ogg"),
+	"shaman_heal": preload("res://assets/audio/sfx/shaman_heal.ogg"),
+	"block": [preload("res://assets/audio/sfx/block_0.ogg"), preload("res://assets/audio/sfx/block_1.ogg"), preload("res://assets/audio/sfx/block_2.ogg")],
+	"guard_break": preload("res://assets/audio/sfx/guard_break.ogg"),
+	# Enemy voices: "<voice>_hurt" and "<voice>_death" (see enemy.gd)
+	"goblin_hurt": [preload("res://assets/audio/sfx/goblin_hurt_0.ogg"), preload("res://assets/audio/sfx/goblin_hurt_1.ogg"), preload("res://assets/audio/sfx/goblin_hurt_2.ogg")],
+	"goblin_death": [preload("res://assets/audio/sfx/goblin_death_0.ogg"), preload("res://assets/audio/sfx/goblin_death_1.ogg")],
+	"warrior_hurt": [preload("res://assets/audio/sfx/warrior_hurt_0.ogg"), preload("res://assets/audio/sfx/warrior_hurt_1.ogg")],
+	"warrior_death": [preload("res://assets/audio/sfx/warrior_death_0.ogg"), preload("res://assets/audio/sfx/warrior_death_1.ogg")],
+	"knight_hurt": [preload("res://assets/audio/sfx/knight_hurt_0.ogg"), preload("res://assets/audio/sfx/knight_hurt_1.ogg")],
+	"knight_death": preload("res://assets/audio/sfx/knight_death.ogg"),
+	"shaman_hurt": [preload("res://assets/audio/sfx/shaman_hurt_0.ogg"), preload("res://assets/audio/sfx/shaman_hurt_1.ogg")],
+	"shaman_death": preload("res://assets/audio/sfx/shaman_death.ogg"),
+	"champion_hurt": [preload("res://assets/audio/sfx/champion_hurt_0.ogg"), preload("res://assets/audio/sfx/champion_hurt_1.ogg")],
+	"champion_death": preload("res://assets/audio/sfx/champion_death.ogg"),
+	"champion_roar": preload("res://assets/audio/sfx/champion_roar.ogg"),
+	"enrage": preload("res://assets/audio/sfx/enrage.ogg"),
+	# Dungeon
+	"summon": preload("res://assets/audio/sfx/summon.ogg"),
+	"spike_warn": preload("res://assets/audio/sfx/spike_warn.ogg"),
+	"spike_up": preload("res://assets/audio/sfx/spike_up.ogg"),
+	"break_wood": [preload("res://assets/audio/sfx/break_wood_0.ogg"), preload("res://assets/audio/sfx/break_wood_1.ogg")],
+	"break_pot": [preload("res://assets/audio/sfx/break_pot_0.ogg"), preload("res://assets/audio/sfx/break_pot_1.ogg")],
+	"chest_open": preload("res://assets/audio/sfx/chest_open.ogg"),
+	"door_open": preload("res://assets/audio/sfx/door_open.ogg"),
+	"key_pickup": preload("res://assets/audio/sfx/key_pickup.ogg"),
+	"bone_pickup": [preload("res://assets/audio/sfx/bone_pickup_0.ogg"), preload("res://assets/audio/sfx/bone_pickup_1.ogg"), preload("res://assets/audio/sfx/bone_pickup_2.ogg")],
+	"heart": preload("res://assets/audio/sfx/heart.ogg"),
+	"heal": preload("res://assets/audio/sfx/heal.ogg"),
+	"timer_tick": preload("res://assets/audio/sfx/timer_tick.ogg"),
+	# Menus and endings
+	"ui_hover": preload("res://assets/audio/sfx/ui_hover.ogg"),
+	"ui_click": preload("res://assets/audio/sfx/ui_click.ogg"),
+	"card_flip": preload("res://assets/audio/sfx/card_flip.ogg"),
+	"upgrade_pick": preload("res://assets/audio/sfx/upgrade_pick.ogg"),
+	"buy": preload("res://assets/audio/sfx/buy.ogg"),
+	"equip": preload("res://assets/audio/sfx/equip.ogg"),
+	"victory": preload("res://assets/audio/sfx/victory.ogg"),
+	"defeat": preload("res://assets/audio/sfx/defeat.ogg"),
 }
+
+var _last_played: Dictionary = {}  # name -> ms
 
 
 func _ready() -> void:
@@ -40,6 +83,10 @@ func _ready() -> void:
 
 
 func play(sound_name: String, world_pos: Vector2 = Vector2.INF, jitter: bool = true) -> void:
+	var now := Time.get_ticks_msec()
+	if now - int(_last_played.get(sound_name, -MIN_GAP_MS)) < MIN_GAP_MS:
+		return
+	_last_played[sound_name] = now
 	var entry = LIBRARY.get(sound_name)
 	var stream: AudioStream = entry.pick_random() if entry is Array else entry
 	if stream == null:
@@ -71,3 +118,10 @@ func play_stream(stream: AudioStream, world_pos: Vector2 = Vector2.INF, jitter: 
 	p2d.global_position = world_pos
 	p2d.finished.connect(p2d.queue_free)
 	p2d.play()
+
+
+func stop_all(fade: float = 0.5) -> void:
+	for p in get_children():
+		var t := p.create_tween()
+		t.tween_property(p, "volume_db", -40.0, fade)
+		t.tween_callback(p.queue_free)

@@ -55,6 +55,6 @@ func take_damage(_amount: int, _source_pos: Vector2 = Vector2.INF) -> void:
 		return
 	_is_open = true
 	_show_region(OPEN)
-	Sfx.play("unlock", Vector2.INF, false)
+	Sfx.play("chest_open", Vector2.INF, false)
 	Juice.hit_burst(global_position + Vector2(0, 10), Vector2.UP, Color(1.0, 0.85, 0.35), 24)
 	opened.emit()
