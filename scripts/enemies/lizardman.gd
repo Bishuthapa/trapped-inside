@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _can_start_charge() -> bool:
-	if _charge_cooldown_left > 0.0 or _is_attacking or _knockback_time > 0.0:
+	if _charge_cooldown_left > 0.0 or _is_attacking or _knockback_time > 0.0 or not can_attack_now():
 		return false
 	var target_player := _get_player()
 	if target_player == null:

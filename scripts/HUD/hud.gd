@@ -14,6 +14,7 @@ var _vignette_tween: Tween
 func _ready() -> void:
 	_build_low_hp_vignette()
 	_build_run_info()
+	_make_compact()
 	_player_data.lives_changed.connect(update_lives)
 	_player_data.hp_changed.connect(_on_player_data_hp_changed)
 	_player_data.kills_changed.connect(update_kills)
@@ -28,6 +29,28 @@ func _ready() -> void:
 func update_kills(total: int) -> void:
 	if has_node("%KillCounter"):
 		%KillCounter.text = "Enemies slain: %d" % total
+
+
+func _make_compact() -> void:
+	# The view is now filled by the room, so the HUD has to stay out of it.
+	const SCALE := 0.62
+	for path in ["Hitpoints", "TextureRect", "Lives", "CooldownPanel"]:
+		var c := get_node(path) as Control
+		c.scale = Vector2.ONE * SCALE
+		c.position = c.position * SCALE - Vector2(20, 14)
+	# The sword only pauses briefly after a combo; a bar for it is noise.
+	$CooldownPanel/AttackLabel.visible = false
+	$CooldownPanel/AttackCooldownBar.visible = false
+	%KillCounter.visible = false
+	var objective := $ObjectivePanel as Control
+	objective.pivot_offset = Vector2(objective.size.x * 0.5, 0)
+	objective.scale = Vector2.ONE * 0.75
+	for l in [_bones_label, _upgrades_label]:
+		l.size.x = 360
+		l.position.x = 1400
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_bones_label.position.y = 20
+	_upgrades_label.position.y = 60
 
 
 func _build_run_info() -> void:

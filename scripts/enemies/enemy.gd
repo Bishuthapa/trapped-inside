@@ -16,6 +16,8 @@ enum State {
 @export var max_hitpoints: int = 240  # 4 light hits / one full combo (see docs/Balance.md)
 @export var aggro_range: float = 650.0
 @export var attack_range: float = 80.0
+@export var attack_windup: float = 0.4  # warning time before the swing starts
+@export var attack_rest: float = 0.6    # pause between two attacks
 @export var knockback_force: float = 420.0
 @export var knockback_duration: float = 0.15
 @export var heart_drop_chance: float = 0.3
@@ -30,6 +32,13 @@ const BONE_PICKUP_SCRIPT: Script = preload("res://effects/bone_pickup.gd")
 var state: State = State.IDLE
 var previous_state: State = State.IDLE
 var _is_attacking: bool = false
+var _winding_up: bool = false
+var _windup_broken: bool = false  # a heavy hit cancelled the swing
+var _rest_left: float = 0.0
+
+# At most this many enemies attack at the same time; the others hold back.
+# Fights stay readable instead of four swings landing at once.
+const MAX_ATTACKERS: int = 2
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockback_time: float = 0.0
 
@@ -161,6 +170,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if state == State.DEAD:
 		return
+	_rest_left = maxf(_rest_left - _delta, 0.0)
 
 	if _knockback_time > 0.0:
 		_knockback_time = maxf(_knockback_time - _delta, 0.0)
@@ -195,7 +205,7 @@ func _determine_next_state() -> State:
 		return State.ATTACK
 
 	if distance_to_player() <= attack_range:
-		return State.ATTACK
+		return State.ATTACK if can_attack_now() else State.IDLE
 
 	if distance_to_player() <= aggro_range:
 		return State.CHASE
@@ -204,6 +214,18 @@ func _determine_next_state() -> State:
 		return State.RETURN
 
 	return State.IDLE
+
+
+func can_attack_now() -> bool:
+	if _rest_left > 0.0:
+		return false
+	if is_mini_boss:
+		return true  # champions never wait their turn
+	var busy := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e != self and e._is_attacking and not e.is_mini_boss:
+			busy += 1
+	return busy < MAX_ATTACKERS
 
 
 func _change_state(new_state: State) -> void:
@@ -239,13 +261,32 @@ func attack() -> void:
 	if animation_tree:
 		animation_tree.set("parameters/attack/BlendSpace2D/blend_position", attack_dir)
 	_telegraph_attack()
+	if attack_windup > 0.0:
+		# Hold still and glow first. The direction is already locked, so
+		# stepping aside or dashing during the warning dodges the swing.
+		_winding_up = true
+		_windup_broken = false
+		update_animation()
+		await get_tree().create_timer(attack_windup * (0.7 if _enraged else 1.0), false).timeout
+		if not is_instance_valid(self) or state == State.DEAD:
+			return
+		_winding_up = false
+		if _windup_broken:
+			_end_attack()
+			return
+		update_animation()
 	_play_attack_sfx()
 	_attack_hitbox_on(attack_dir)
 
-	await get_tree().create_timer(attack_speed).timeout
+	await get_tree().create_timer(attack_speed, false).timeout
 	if not is_instance_valid(self):
 		return
+	_end_attack()
+
+
+func _end_attack() -> void:
 	_is_attacking = false
+	_rest_left = attack_rest * (0.6 if _enraged else 1.0)
 
 	if state == State.DEAD:
 		return
@@ -304,7 +345,7 @@ func update_animation() -> void:
 		State.RETURN:
 			animation_playback.travel("run")
 		State.ATTACK:
-			animation_playback.travel("attack")
+			animation_playback.travel("idle" if _winding_up else "attack")
 
 func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 	if state == State.DEAD:
@@ -323,6 +364,10 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 
 func boost_knockback(mult: float) -> void:
 	# Called by the player's combo finisher right after take_damage().
+	# A heavy hit also cancels an attack that is still winding up.
+	if _winding_up and not is_mini_boss:
+		_windup_broken = true
+		Juice.text_popup(global_position, "Staggered", Color(1.0, 0.8, 0.35))
 	_knockback_velocity *= mult
 	_knockback_time *= 1.4
 
@@ -349,8 +394,9 @@ func _telegraph_attack() -> void:
 	var sprite := _visual()
 	if sprite == null:
 		return
-	sprite.modulate = Color(1.4, 1.3, 0.5)
-	await get_tree().create_timer(0.2).timeout
+	sprite.modulate = Color(1.5, 1.35, 0.5)
+	Juice.text_popup(global_position, "!", Color(1.0, 0.75, 0.2))
+	await get_tree().create_timer(maxf(attack_windup, 0.2), false).timeout
 	if is_instance_valid(sprite):
 		sprite.modulate = Color.WHITE
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://djfg5boptpwj8" path="res://UI/mainmenu.gd" id="1_6whui"]
 [ext_resource type="Texture2D" uid="uid://bhxqpl0acnphb" path="res://UI/Buttons/Button_Blue_3Slides.png" id="1_wgsso"]
 [ext_resource type="Texture2D" uid="uid://c0rrmi4ni8o7u" path="res://UI/Buttons/Button_Red_3Slides.png" id="2_igs2m"]
-[ext_resource type="Texture2D" uid="uid://dhglc3qp0iexk" path="res://UI/Back.png" id="2_pqw7e"]
+[ext_resource type="Texture2D" path="res://UI/menu_dungeon.png" id="2_pqw7e"]
 [ext_resource type="Texture2D" uid="uid://dphpwcy5v7y21" path="res://UI/Buttons/Button_Disable_3Slides.png" id="3_3pujl"]
 [ext_resource type="FontFile" uid="uid://c74rfgotxsab2" path="res://UI/PirataOne-Regular.ttf" id="5_81nvf"]
 [ext_resource type="AudioStream" uid="uid://cq7qlvl1jn6lv" path="res://sound/click.mp3" id="7_xgd8u"]
@@ -80,6 +80,8 @@ offset_bottom = 129.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_pqw7e")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="CenterContainer" type="CenterContainer" parent="TextureRect" unique_id=882732488]
 layout_mode = 1

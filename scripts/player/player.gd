@@ -22,6 +22,9 @@ enum State {
 @export var knockback_duration: float = 0.15
 
 const INVULNERABILITY_TIME: float = 2.0
+const RESPAWN_FREEZE: float = 0.5  # can't move for this long after losing a life
+const HURT_SAFE_TIME: float = 0.7  # no second hit right after being hit
+const CAMERA_ZOOM: float = 1.5
 
 # 3-hit combo. Each swing replays the 0.6s attack animation at its own speed;
 # the hitbox is live at 0.2-0.3s of animation time (set in player.tscn).
@@ -62,6 +65,7 @@ var _knockback_time: float = 0.0
 var _attack_was_on_cooldown: bool = false
 var _dash_was_on_cooldown: bool = false
 var _using_gamepad: bool = false
+var _hurt_safe_left: float = 0.0
 var _combo_step: int = 0
 var _combo_window_left: float = 0.0
 var _swing_time_left: float = 0.0
@@ -107,7 +111,32 @@ func _setup_visuals() -> void:
 	var cam := $Camera2D as Camera2D
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 7.0
+	cam.zoom = Vector2.ONE * CAMERA_ZOOM
 	_add_dust_motes()
+
+
+func snap_camera() -> void:
+	# Jump the smoothed camera to the player after a teleport; otherwise it
+	# slides across the map from wherever it was.
+	var cam := $Camera2D as Camera2D
+	cam.position = Vector2.ZERO
+	# Off for two frames instead of reset_smoothing(): in the very first room
+	# this runs before the camera is active, and a reset is lost.
+	cam.position_smoothing_enabled = false
+	for i in 2:
+		await get_tree().process_frame
+	if is_instance_valid(cam):
+		cam.position_smoothing_enabled = true
+
+
+func limit_camera(area: Rect2) -> void:
+	# Keep the view inside a room so no empty void shows around it.
+	var cam := $Camera2D as Camera2D
+	cam.limit_left = int(area.position.x)
+	cam.limit_top = int(area.position.y)
+	cam.limit_right = int(area.end.x)
+	cam.limit_bottom = int(area.end.y)
+	cam.limit_smoothed = false
 
 
 func apply_skin(skin_id: String) -> void:
@@ -217,6 +246,12 @@ func _process_dash(delta: float) -> void:
 
 
 func _update_cooldowns(delta: float) -> void:
+	if _hurt_safe_left > 0.0:
+		_hurt_safe_left -= delta
+		# Blink while safe so the player can see it.
+		$Sprite2D.modulate.a = 0.45 if fmod(_hurt_safe_left, 0.16) > 0.08 else 1.0
+		if _hurt_safe_left <= 0.0:
+			$Sprite2D.modulate.a = 1.0
 	if _combo_window_left > 0.0:
 		_combo_window_left -= delta
 		if _combo_window_left <= 0.0:
@@ -455,8 +490,9 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 	if _is_dashing and not _is_respawning:
 		_try_perfect_dodge()
 		return
-	if _invulnerable or state == State.DEAD or _is_respawning:
+	if _invulnerable or _hurt_safe_left > 0.0 or state == State.DEAD or _is_respawning:
 		return
+	_hurt_safe_left = HURT_SAFE_TIME
 	_player_data.take_damage(damage_taken)
 	Juice.damage_number(global_position, damage_taken, Juice.COLOR_PLAYER_HURT)
 	Sfx.play("hurt")
@@ -549,25 +585,18 @@ func respawn() -> void:
 	_invulnerable = true
 	state = State.IDLE
 	velocity = Vector2.ZERO
+	_hurt_safe_left = INVULNERABILITY_TIME
 	global_position = spawn_position
+	snap_camera()
 	sync_from_player_data()
 	update_animation()
-	_blink_while_invulnerable()
-	await get_tree().create_timer(INVULNERABILITY_TIME).timeout
-	if is_instance_valid(self):
-		_invulnerable = false
-		_is_respawning = false
+	# Give control back quickly; the rest of the time is safe but playable.
+	await get_tree().create_timer(RESPAWN_FREEZE, false).timeout
+	if not is_instance_valid(self):
+		return
+	_is_respawning = false
+	_invulnerable = false  # _hurt_safe_left keeps the player safe a while longer
 
-
-func _blink_while_invulnerable() -> void:
-	var sprite := $Sprite2D
-	var blink := create_tween()
-	blink.set_loops(int(INVULNERABILITY_TIME / 0.3))
-	blink.tween_property(sprite, "modulate:a", 0.35, 0.15)
-	blink.tween_property(sprite, "modulate:a", 1.0, 0.15)
-	blink.finished.connect(func() -> void:
-		if is_instance_valid(sprite):
-			sprite.modulate.a = 1.0)
 
 
 func _enter_game_over_state() -> void:
@@ -615,6 +644,9 @@ func _on_hit_box_area_entered(area: Area2D) -> void:
 	var dmg := int(round(damage))
 
 	var target_pos: Vector2 = (target as Node2D).global_position if target is Node2D else global_position
+	if target.is_in_group("breakable"):
+		target.take_damage(dmg, global_position)
+		return
 	if target.has_method("receive_hit"):
 		# Shield Knight: heavy hits (finisher / empowered) can break its guard.
 		target.receive_hit(dmg, global_position, finisher or empowered)
