@@ -75,5 +75,6 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _pop() -> void:
 	_done = true
+	Sfx.play("orb_hit", global_position)
 	Juice.hit_burst(global_position, Vector2.ZERO, Color(0.8, 0.5, 1.0), 10)
 	queue_free()

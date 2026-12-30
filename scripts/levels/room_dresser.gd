@@ -266,6 +266,7 @@ static func _breakable_clusters(root: Node2D, rng: RandomNumberGenerator, w: int
 			b.whole = kind[0]
 			b.broken = kind[1]
 			b.tint = PROP_TINT
+			b.break_sound = "break_pot" if pots else "break_wood"
 			b.pixel_scale = 2.0
 			b.position = (at + Vector2((j % 2) * 2.1 - 1.0, (j / 2) * 1.7)) * TILE
 			root.add_child(b)

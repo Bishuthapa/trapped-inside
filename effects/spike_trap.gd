@@ -12,6 +12,7 @@ const TIME_WARN: float = 0.55
 const TIME_UP: float = 0.7
 const PLAYER_DAMAGE: int = 20
 const ENEMY_DAMAGE: int = 45
+const HEAR_DISTANCE: float = 300.0  # traps further away stay silent
 
 var time_offset: float = 0.0  # seconds; neighbours use different values
 
@@ -37,9 +38,24 @@ func is_up() -> bool:
 	return fmod(_time, TIME_DOWN + TIME_WARN + TIME_UP) >= TIME_DOWN + TIME_WARN
 
 
+func _is_warning() -> bool:
+	return not is_up() and fmod(_time, TIME_DOWN + TIME_WARN + TIME_UP) >= TIME_DOWN
+
+
+func _play_if_near(sound: String) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player and player.global_position.distance_to(global_position) < HEAR_DISTANCE:
+		Sfx.play(sound, global_position)
+
+
 func _physics_process(delta: float) -> void:
 	var was_up := is_up()
+	var was_warning := _is_warning()
 	_time += delta
+	if _is_warning() and not was_warning:
+		_play_if_near("spike_warn")
+	elif is_up() and not was_up:
+		_play_if_near("spike_up")
 	queue_redraw()
 	if not is_up():
 		return
