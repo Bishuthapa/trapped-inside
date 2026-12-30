@@ -23,11 +23,16 @@ enum State {
 @export var heart_drop_chance: float = 0.3
 @export_category("Related Scenes")
 @export var death_packed: PackedScene
-@export var attack_sfx: AudioStream
 @export var is_large_enemy: bool = false
 
 const HEART_PICKUP_SCENE: PackedScene = preload("res://effects/heart_pickup.tscn")
 const BONE_PICKUP_SCRIPT: Script = preload("res://effects/bone_pickup.gd")
+
+# Sound names in Sfx.LIBRARY. Subclasses set their own in _init().
+const HURT_VOICE_CHANCE: float = 0.45  # a cry on every hit gets tiring
+var voice: String = "warrior"
+var warn_sound: String = "warn_blade"
+var attack_sound: String = "warrior_swing"  # "" = the subclass plays it later
 
 var state: State = State.IDLE
 var previous_state: State = State.IDLE
@@ -288,7 +293,8 @@ func attack() -> void:
 			_end_attack()
 			return
 		update_animation()
-	_play_attack_sfx()
+	if attack_sound != "":
+		Sfx.play(attack_sound, global_position)
 	_attack_hitbox_on(attack_dir)
 
 	await get_tree().create_timer(attack_speed, false).timeout
@@ -373,6 +379,8 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 		return
 	if is_mini_boss and not _enraged and hitpoints <= max_hitpoints * ENRAGE_HP_RATIO:
 		_enrage()
+	elif randf() < HURT_VOICE_CHANCE:
+		_cry("hurt")
 
 
 func boost_knockback(mult: float) -> void:
@@ -409,15 +417,14 @@ func _telegraph_attack() -> void:
 		return
 	sprite.modulate = Color(1.5, 1.35, 0.5)
 	Juice.text_popup(global_position, "!", Color(1.0, 0.75, 0.2))
+	Sfx.play(warn_sound, global_position)
 	await get_tree().create_timer(maxf(attack_windup, 0.2), false).timeout
 	if is_instance_valid(sprite):
 		sprite.modulate = Color.WHITE
 
 
-func _play_attack_sfx() -> void:
-	if attack_sfx == null:
-		return
-	Sfx.play_stream(attack_sfx, global_position)
+func _cry(kind: String) -> void:
+	Sfx.play("%s_%s" % ["champion" if is_large_enemy else voice, kind], global_position)
 
 
 func death() -> void:
@@ -426,6 +433,7 @@ func death() -> void:
 
 	var death_pos := global_position
 	state = State.DEAD
+	_cry("death")
 	died.emit(death_pos)
 	_register_kill()
 

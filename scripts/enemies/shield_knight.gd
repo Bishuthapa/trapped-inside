@@ -19,6 +19,12 @@ var _facing: Vector2 = Vector2.RIGHT
 var _guard_broken_left: float = 0.0
 
 
+func _init() -> void:
+	voice = "knight"
+	warn_sound = "warn_blade"
+	attack_sound = "knight_swing"
+
+
 func _ready() -> void:
 	super._ready()
 	# Steel-grey palette over the red Warrior sprite.
@@ -76,7 +82,7 @@ func _break_guard() -> void:
 	_guard_broken_left = GUARD_BREAK_TIME
 	_visual().self_modulate = SHIELD_TINT_BROKEN
 	Juice.text_popup(global_position, "Guard broken!", Color(1.0, 0.8, 0.35))
-	Sfx.play("block", global_position)
+	Sfx.play("guard_break", global_position)
 	Juice.hit_burst(global_position, _facing, Color(1.0, 0.85, 0.5), 18)
 	# Staggered: drop the current attack and stand still briefly.
 	_knockback_velocity = -_facing * 260.0

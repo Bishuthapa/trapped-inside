@@ -12,6 +12,12 @@ const HEAL_AMOUNT: int = 35
 var _heal_left: float = 2.5
 
 
+func _init() -> void:
+	super._init()
+	voice = "shaman"
+	warn_sound = "warn_magic"
+
+
 func _ready() -> void:
 	super._ready()
 	Visuals.set_palette(_visual(), 0.95, 0.78, 1.0, 1.05, 0.12)
@@ -48,7 +54,7 @@ func _heal_pulse() -> void:
 		Juice.text_popup(e.global_position, "+%d" % HEAL_AMOUNT, Color(0.45, 1.0, 0.55))
 		healed += 1
 	if healed > 0:
-		Sfx.play("heal", global_position)
+		Sfx.play("shaman_heal", global_position)
 		Juice.hit_burst(global_position, Vector2.ZERO, Color(0.55, 1.0, 0.6), 20)
 
 
@@ -56,6 +62,7 @@ func _attack_hitbox_on(attack_dir: Vector2) -> void:
 	await get_tree().create_timer(throw_windup).timeout
 	if not is_instance_valid(self) or state == State.DEAD:
 		return
+	Sfx.play("orb_cast", global_position)
 	var orb := Area2D.new()
 	orb.set_script(ORB_SCRIPT)
 	orb.setup(attack_dir, attack_damage)

@@ -14,6 +14,12 @@ const FIREBALL: Script = preload("res://effects/fireball.gd")
 const BOSS_FAN_SPREAD: float = 0.28  # radians between projectiles
 
 
+func _init() -> void:
+	voice = "goblin"
+	warn_sound = "warn_fire"
+	attack_sound = ""  # played when the fireball leaves the hand
+
+
 func _setup_visuals() -> void:
 	super._setup_visuals()
 	# The goblin carries a torch: a small warm flickering light.
@@ -60,6 +66,7 @@ func _attack_hitbox_on(attack_dir: Vector2) -> void:
 	var parent: Node = _get_effects_node()
 	if parent == null:
 		parent = get_parent()
+	Sfx.play("fireball_throw", global_position)
 	var volley := {}
 	for i in count:
 		var angle := (i - (count - 1) * 0.5) * BOSS_FAN_SPREAD
