@@ -36,6 +36,7 @@ const MAX_HALF_H: int = 22
 const FLOOR_BRIGHTNESS: Color = Color(2.0, 2.0, 2.05)
 
 const DOOR_W: int = 4
+const DOOR_SPREAD: int = 14  # two exits sit this many tiles left/right of the middle
 const PILLAR_W: int = 2
 const PILLAR_H: int = 4
 
@@ -44,10 +45,11 @@ const PILLAR_H: int = 4
 #   size: Vector2i floor size in tiles
 #   pillars: Array[Vector2i] top-left tile of each pillar
 #   player_start: Vector2 (local px)
-#   door_rect: Rect2 (local px) area that triggers the exit
+#   door_rects: Array[Rect2] (local px) one area per exit, left to right
+#   centre_spot: Vector2 (local px) middle of the room, kept clear if asked
 #   door_layer: TileMapLayer (for lock/unlock tinting)
 #   tint: Color
-static func build(parent: Node2D, rng: RandomNumberGenerator, floor_index: int) -> Dictionary:
+static func build(parent: Node2D, rng: RandomNumberGenerator, floor_index: int, door_count: int = 1, clear_centre: bool = false, clutter: int = 6) -> Dictionary:
 	var w := rng.randi_range(MIN_HALF_W, MAX_HALF_W) * 2
 	var h := rng.randi_range(MIN_HALF_H, MAX_HALF_H) * 2
 	var tint: Color = FLOOR_TINTS[clampi(floor_index - 1, 0, FLOOR_TINTS.size() - 1)]
@@ -62,19 +64,32 @@ static func build(parent: Node2D, rng: RandomNumberGenerator, floor_index: int) 
 	var nav := _layer(parent, "navigation", TS_NAV, Color.WHITE)
 	nav.visible = false
 
-	var door_x := w / 2 - DOOR_W / 2
-	RoomDresser.paint_floor(floor_l, rng, w, h, floor_index, door_x, DOOR_W)
+	var middle_x := w / 2 - DOOR_W / 2
+	var door_xs: Array[int] = [middle_x]
+	if door_count > 1:
+		door_xs = [middle_x - DOOR_SPREAD, middle_x + DOOR_SPREAD]
+	RoomDresser.paint_floor(floor_l, rng, w, h, floor_index, door_xs, DOOR_W)
 	_paint_walls(walls, border, w, h)
-	_paint_door(door_l, door_x)
-	_paint_candles(candles, rng, w, door_x)
+	for x in door_xs:
+		_paint_door(door_l, x)
+	_paint_candles(candles, rng, w, door_xs)
 
 	var player_start := Vector2(w * TILE * 0.5, (h - 5) * TILE)
 	var pillars := _pick_pillars(rng, w, h)
+	var centre := Rect2i(w / 2 - 9, h / 2 - 9, 18, 18)
+	if clear_centre:
+		pillars = pillars.filter(func(p: Vector2i) -> bool: return not centre.intersects(Rect2i(p, Vector2i(PILLAR_W, PILLAR_H))))
 	for p in pillars:
 		_paint_pillar(pillars_l, p)
 	var coffins := RoomDresser.pick_coffins(rng, w, h, pillars)
+	if clear_centre:
+		coffins = coffins.filter(func(r: Rect2i) -> bool: return not centre.intersects(r))
 	_paint_nav(nav, w, h, pillars, coffins)
-	RoomDresser.dress(parent, rng, w, h, coffins, pillars, door_x, DOOR_W)
+	RoomDresser.dress(parent, rng, w, h, coffins, pillars, door_xs, DOOR_W, clutter, centre if clear_centre else Rect2i())
+
+	var door_rects: Array[Rect2] = []
+	for x in door_xs:
+		door_rects.append(Rect2(x * TILE, 0, DOOR_W * TILE, 3 * TILE))
 
 	return {
 		"size": Vector2i(w, h),
@@ -83,7 +98,8 @@ static func build(parent: Node2D, rng: RandomNumberGenerator, floor_index: int) 
 		# Walls included; what the camera may show.
 		"camera_area": Rect2(-1 * TILE, -5 * TILE, (w + 3) * TILE, (h + 8) * TILE),
 		"player_start": player_start,
-		"door_rect": Rect2(door_x * TILE, 0, DOOR_W * TILE, 3 * TILE),
+		"door_rects": door_rects,
+		"centre_spot": Vector2(w, h) * TILE * 0.5,
 		"door_layer": door_l,
 		"tint": tint,
 	}
@@ -165,10 +181,10 @@ static func _paint_door(l: TileMapLayer, door_x: int) -> void:
 			l.set_cell(Vector2i(door_x + dx, -3 + dy), 0, Vector2i(55 + dx, 1 + dy))
 
 
-static func _paint_candles(l: TileMapLayer, rng: RandomNumberGenerator, w: int, door_x: int) -> void:
+static func _paint_candles(l: TileMapLayer, rng: RandomNumberGenerator, w: int, door_xs: Array[int]) -> void:
 	var x := rng.randi_range(3, 8)
 	while x < w - 3:
-		if x < door_x - 2 or x > door_x + DOOR_W + 1:
+		if not door_xs.any(func(d: int) -> bool: return x >= d - 2 and x <= d + DOOR_W + 1):
 			var style := 5 if rng.randf() < 0.5 else 6
 			l.set_cell(Vector2i(x, -4), 0, Vector2i(style, 1))
 			l.set_cell(Vector2i(x, -3), 0, Vector2i(style, 2))
@@ -180,7 +196,7 @@ static func _pick_pillars(rng: RandomNumberGenerator, w: int, h: int) -> Array[V
 	var out: Array[Vector2i] = []
 	var cx := w / 2
 	var cy := h / 2
-	var layout := rng.randi_range(0, 4)
+	var layout := rng.randi_range(0, 6)
 	match layout:
 		0:
 			pass  # open arena
@@ -205,6 +221,13 @@ static func _pick_pillars(rng: RandomNumberGenerator, w: int, h: int) -> Array[V
 						ok = false
 				if ok:
 					out.append(p)
+		5:  # colonnade: two rows of three
+			for f in [0.22, 0.5, 0.78]:
+				for g in [0.24, 0.62]:
+					out.append(Vector2i(_even(int(w * f) - 1), _even(int(h * g))))
+		6:  # diagonal
+			for i in 4:
+				out.append(Vector2i(_even(int(w * (0.2 + 0.19 * i))), _even(int(h * (0.22 + 0.14 * i)))))
 	return out
 
 

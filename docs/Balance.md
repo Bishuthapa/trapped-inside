@@ -36,7 +36,18 @@ Level 3 waves use × (1 + 0.12 per wave).
 | Shield Knight | blocks frontal hits, turns 2.4 rad/s | 320 | 368 | must flank or guard-break (heavy hit = half damage + 2.5 s stagger) | 38 | 6 |
 | Goblin Shaman | kites, homing orb, heals allies +35 / 5 s in 280 px | 120 | 138 | 2 | 18 (orb) | 12 |
 
-### Mini-bosses (3rd generated room of each floor)
+### Room kinds and traps
+
+| Thing | Numbers |
+|---|---|
+| Fight room | 2 / 4 / 5 enemies on floor 1, +2 per floor, 3 at a time |
+| Elite room | floor + 2 enemies, `floor` of them elite: HP x1.8, damage x1.25, 4 + 2 x floor bones |
+| Survival room | 20 s + 5 s per floor, up to floor + 2 enemies alive, 5 + 3 x floor bones |
+| Treasure room | 12 + 6 x floor bones in the chest |
+| Rest room | heals 60% of max HP once |
+| Spike trap | 1.7 s down, 0.55 s warning, 0.7 s up; 20 to the player, 45 to enemies |
+
+### Mini-bosses (4th generated room of each floor)
 
 | Floor | Champion | HP | Damage | Twist | Enraged (≤ 50% HP) |
 |---|---|---|---|---|---|
@@ -45,7 +56,7 @@ Level 3 waves use × (1 + 0.12 per wave).
 | 3 | Warrior Champion | 1500 (~17 hits) | 30 × 1.2 × 1.6 = 58 | hard to knock back | swings 35% faster, moves 25% faster |
 
 All champions: 1.5x size, knockback taken x0.35, always drop a heart, and the room's
-upgrade pick offers only rare/legendary cards. Boss rooms have fewer adds (floor + 1).
+upgrade pick offers only rare/legendary cards. Boss rooms have fewer adds (one per floor number).
 
 Targets this table is checked against:
 - Normal enemies die to one full combo, or a bit more on later levels.

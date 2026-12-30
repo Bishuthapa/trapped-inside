@@ -72,7 +72,7 @@ func _build_frame() -> void:
 	# The "Room cleared!" banner already played, so lead with the choice.
 	if _bonus and _min_rarity >= UpgradeData.Rarity.RARE:
 		_title_labels.append(_label("Choose a rare reward", 64, Color(1.0, 0.7, 0.2)))
-		_title_labels.append(_label("Champion's reward: rare and legendary only", 30, Color(0.4, 0.75, 1.0)))
+		_title_labels.append(_label("Rare and legendary only", 30, Color(0.4, 0.75, 1.0)))
 	else:
 		# (A bonus pick with every rare already owned falls back to normal cards.)
 		_title_labels.append(_label("Choose an upgrade", 64, Color(1.0, 0.85, 0.55)))

@@ -9,7 +9,7 @@ signal upgrades_changed()
 
 # Run layout: each floor is ROOMS_PER_FLOOR generated rooms, then the floor's
 # hand-made finale level. Clearing the floor 3 finale wins the run.
-const ROOMS_PER_FLOOR: int = 3
+const ROOMS_PER_FLOOR: int = 4
 const FLOOR_COUNT: int = 3
 const GENERATED_ROOM_SCENE: String = "res://scenes/levels/generated_room.tscn"
 const FLOOR_FINALES: Array[String] = [
@@ -18,6 +18,20 @@ const FLOOR_FINALES: Array[String] = [
 	"res://scenes/levels/level_3_map.tscn",
 ]
 const FINALE_NAMES: Array[String] = ["The Cells", "The Deep Halls", "The Final Chamber"]
+
+# What a generated room can be. The player picks between two kinds at the exits
+# of the first rooms of a floor. "champion" and "finale" are fixed, not picked.
+const ROOM_KINDS: Dictionary = {
+	"fight": {"title": "Fight", "hint": "Upgrade", "color": Color(0.8, 0.9, 1.0)},
+	"elite": {"title": "Elite", "hint": "Hard - rare upgrade", "color": Color(1.0, 0.45, 0.1)},
+	"survival": {"title": "Survive", "hint": "Upgrade + bones", "color": Color(1.0, 0.35, 0.3)},
+	"treasure": {"title": "Treasure", "hint": "Bones, no upgrade", "color": Color(1.0, 0.9, 0.35)},
+	"rest": {"title": "Rest", "hint": "Heal, no upgrade", "color": Color(0.4, 1.0, 0.65)},
+	"champion": {"title": "Champion", "hint": "Rare upgrade", "color": Color(1.0, 0.4, 0.25)},
+	"finale": {"title": "Finale", "hint": "", "color": Color(0.85, 0.6, 1.0)},
+}
+const COMBAT_DOOR_WEIGHTS: Dictionary = {"fight": 0.4, "elite": 0.3, "survival": 0.3}
+const OTHER_DOOR_WEIGHTS: Dictionary = {"treasure": 0.35, "rest": 0.35, "elite": 0.15, "survival": 0.15}
 
 const CHOICES_PER_PICK: int = 3
 const REROLLS_PER_PICK: int = 1
@@ -55,6 +69,8 @@ var rerolls_per_pick: int = REROLLS_PER_PICK
 var last_run_bones: int = 0  # banked amount shown on the end screens
 var _bones_banked: bool = false
 signal bones_changed(total: int)  # next upgrade pick offers rare+ only (mini-boss reward)
+var room_kind: String = "fight"  # see ROOM_KINDS
+var next_kind: String = "fight"  # set by the door the player walks through
 var room_index: int = 1  # 1..ROOMS_PER_FLOOR = generated rooms, ROOMS_PER_FLOOR + 1 = finale
 
 
@@ -70,6 +86,8 @@ func start_run(p_seed: int = -1) -> void:
 	mods = DEFAULT_MODS.duplicate()
 	floor_index = 1
 	room_index = 1
+	room_kind = "fight"
+	next_kind = "fight"
 	bonus_pick = false
 	bones_this_run = 0
 	_bones_banked = false
@@ -123,17 +141,24 @@ func _notification(what: int) -> void:
 func _apply_debug_start() -> void:
 	# Playtesting shortcut, debug builds only: run the game with
 	#   godot --path . -- --start-room=2.3
-	# and every new game starts at floor 2, room 3. Rooms 1-3 only: the run
+	# and every new game starts at floor 2, room 3. Rooms 1-4 only: the run
 	# always opens in a generated room, so finales are reached by playing.
 	if not OS.is_debug_build():
 		return
 	for arg in OS.get_cmdline_user_args():
+		# --room-kind=treasure (or elite, survival, rest) for the first room.
+		if arg.begins_with("--room-kind="):
+			var kind := arg.trim_prefix("--room-kind=")
+			if COMBAT_DOOR_WEIGHTS.has(kind) or OTHER_DOOR_WEIGHTS.has(kind):
+				room_kind = kind
 		if not arg.begins_with("--start-room="):
 			continue
 		var parts := arg.trim_prefix("--start-room=").split(".")
 		if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
 			floor_index = clampi(parts[0].to_int(), 1, FLOOR_COUNT)
 			room_index = clampi(parts[1].to_int(), 1, ROOMS_PER_FLOOR)
+	if room_index == ROOMS_PER_FLOOR:
+		room_kind = "champion"
 
 
 # --- Room progression --------------------------------------------------------
@@ -154,9 +179,54 @@ func advance_room() -> String:
 	if room_index > ROOMS_PER_FLOOR + 1:
 		floor_index += 1
 		room_index = 1
+	if is_finale():
+		room_kind = "finale"
+	elif room_index == ROOMS_PER_FLOOR:
+		room_kind = "champion"
+	else:
+		room_kind = next_kind if room_index > 1 else "fight"
+	next_kind = "fight"
 	if floor_index > FLOOR_COUNT:
 		return ""
 	return current_scene_path()
+
+
+# The room kinds behind the current room's exits, left to right.
+func door_options() -> Array[String]:
+	if room_index >= ROOMS_PER_FLOOR:
+		return ["finale"]
+	if room_index == ROOMS_PER_FLOOR - 1:
+		return ["champion"]
+	# One combat door, one other. Seeded, so a run seed offers the same doors.
+	# Special rooms never come twice in a row.
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("doors:%d:%d:%d" % [run_seed, floor_index, room_index])
+	var skip: Array[String] = []
+	if room_kind != "fight":
+		skip.append(room_kind)
+	var first := _roll_kind(r, COMBAT_DOOR_WEIGHTS, skip)
+	skip.append(first)
+	var second := _roll_kind(r, OTHER_DOOR_WEIGHTS, skip)
+	if r.randf() < 0.5:
+		return [first, second]
+	return [second, first]
+
+
+func _roll_kind(r: RandomNumberGenerator, weights: Dictionary, skip: Array[String]) -> String:
+	var total := 0.0
+	for kind in weights:
+		if kind not in skip:
+			total += weights[kind]
+	var roll := r.randf() * total
+	var last := "fight"
+	for kind in weights:
+		if kind in skip:
+			continue
+		last = kind
+		roll -= weights[kind]
+		if roll <= 0.0:
+			break
+	return last
 
 
 func is_new_floor() -> bool:
@@ -165,7 +235,7 @@ func is_new_floor() -> bool:
 
 func room_seed() -> int:
 	# Stable per run + room, independent of combat randomness.
-	return hash("%d:%d:%d" % [run_seed, floor_index, room_index])
+	return hash("%d:%d:%d:%s" % [run_seed, floor_index, room_index, room_kind])
 
 
 func room_label() -> String:
@@ -173,7 +243,10 @@ func room_label() -> String:
 		return "Floor %d — %s" % [floor_index, FINALE_NAMES[clampi(floor_index - 1, 0, FINALE_NAMES.size() - 1)]]
 	if room_index == ROOMS_PER_FLOOR:
 		return "Floor %d · Champion" % floor_index
-	return "Floor %d · Room %d/%d" % [floor_index, room_index, ROOMS_PER_FLOOR]
+	var label := "Floor %d · Room %d/%d" % [floor_index, room_index, ROOMS_PER_FLOOR]
+	if room_kind != "fight":
+		label += " · " + str(ROOM_KINDS[room_kind].title)
+	return label
 
 
 func stacks_of(id: String) -> int:

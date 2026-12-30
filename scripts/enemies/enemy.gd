@@ -56,8 +56,12 @@ signal enraged()
 
 # Mini-boss (generated rooms): set up by make_mini_boss().
 const ENRAGE_HP_RATIO: float = 0.5
+const ELITE_HP_MULT: float = 1.8
+const ELITE_DAMAGE_MULT: float = 1.25
+const ELITE_TINT: Color = Color(1.6, 1.25, 0.55)
 const ENRAGE_TINT: Color = Color(1.5, 0.7, 0.7)
 var is_mini_boss: bool = false
+var is_elite: bool = false
 var boss_title: String = ""
 var _enraged: bool = false
 
@@ -150,6 +154,17 @@ func make_mini_boss(title: String, target_hp: int, damage_mult: float, scale_fac
 	health_bar.visible = false  # the room shows a big boss bar instead
 	health_bar.max_value = max_hitpoints
 	health_bar.value = hitpoints
+
+
+func make_elite() -> void:
+	# A tougher, golden version of a normal enemy (elite rooms). Call after
+	# scale_stats().
+	is_elite = true
+	scale_stats(ELITE_HP_MULT, ELITE_DAMAGE_MULT)
+	scale *= 1.25
+	knockback_force *= 0.6
+	heart_drop_chance = 0.6
+	_visual().self_modulate = ELITE_TINT
 
 
 func _enrage() -> void:
@@ -433,6 +448,8 @@ func death() -> void:
 func _bone_value() -> int:
 	if is_mini_boss:
 		return 12 + 6 * RunState.floor_index
+	if is_elite:
+		return 4 + 2 * RunState.floor_index
 	if is_large_enemy:
 		return 6  # hand-made level bosses
 	return randi_range(1, 2) + (RunState.floor_index - 1)
