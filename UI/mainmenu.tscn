@@ -6,10 +6,7 @@
 [ext_resource type="Texture2D" path="res://UI/menu_dungeon.png" id="2_pqw7e"]
 [ext_resource type="Texture2D" uid="uid://dphpwcy5v7y21" path="res://UI/Buttons/Button_Disable_3Slides.png" id="3_3pujl"]
 [ext_resource type="FontFile" uid="uid://c74rfgotxsab2" path="res://UI/PirataOne-Regular.ttf" id="5_81nvf"]
-[ext_resource type="AudioStream" uid="uid://cq7qlvl1jn6lv" path="res://sound/click.mp3" id="7_xgd8u"]
-[ext_resource type="AudioStream" uid="uid://b0rtkp1ruc65x" path="res://sound/hover.mp3" id="8_m7qvm"]
 [ext_resource type="Texture2D" uid="uid://cwbxeb4pngabi" path="res://UI/title/newtitle.png" id="9_dt0da"]
-[ext_resource type="AudioStream" uid="uid://cxt02epfxh3pm" path="res://sound/epic music bg.mp3" id="10_dt0da"]
 [ext_resource type="Script" uid="uid://bnxw4yo70q7tf" path="res://UI/h_slider_as_audio_controll.gd" id="11_pjir5"]
 [ext_resource type="Script" uid="uid://ceuvj2htmaiws" path="res://UI/check_button_as_screencontrol.gd" id="12_pqw7e"]
 
@@ -127,16 +124,6 @@ text = "NEW GAME
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="click" type="AudioStreamPlayer2D" parent="TextureRect/CenterContainer/VBoxContainer/new game" unique_id=1355902257]
-stream = ExtResource("7_xgd8u")
-volume_db = 5.045
-bus = &"sfx"
-
-[node name="hover" type="AudioStreamPlayer2D" parent="TextureRect/CenterContainer/VBoxContainer/new game" unique_id=1531233484]
-stream = ExtResource("8_m7qvm")
-volume_db = 5.045
-bus = &"sfx"
-
 [node name="settings" type="TextureButton" parent="TextureRect/CenterContainer/VBoxContainer" unique_id=1490947190]
 custom_minimum_size = Vector2(500, 150)
 layout_mode = 2
@@ -161,18 +148,6 @@ theme_override_font_sizes/font_size = 60
 text = "SETTINGS"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="click" type="AudioStreamPlayer2D" parent="TextureRect/CenterContainer/VBoxContainer/settings" unique_id=126314611]
-position = Vector2(0, -154)
-stream = ExtResource("7_xgd8u")
-volume_db = 5.045
-bus = &"sfx"
-
-[node name="hover2" type="AudioStreamPlayer2D" parent="TextureRect/CenterContainer/VBoxContainer/settings" unique_id=964016900]
-position = Vector2(0, -154)
-stream = ExtResource("8_m7qvm")
-volume_db = 5.045
-bus = &"sfx"
 
 [node name="howtoplay" type="TextureButton" parent="TextureRect/CenterContainer/VBoxContainer" unique_id=733408090]
 custom_minimum_size = Vector2(500, 150)
@@ -228,18 +203,6 @@ text = "EXIT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="click" type="AudioStreamPlayer2D" parent="TextureRect/CenterContainer/VBoxContainer/exit" unique_id=887644385]
-position = Vector2(0, -362)
-stream = ExtResource("7_xgd8u")
-volume_db = 5.045
-bus = &"sfx"
-
-[node name="hover3" type="AudioStreamPlayer2D" parent="TextureRect/CenterContainer/VBoxContainer/exit" unique_id=539583014]
-position = Vector2(0, -362)
-stream = ExtResource("8_m7qvm")
-volume_db = 5.045
-bus = &"sfx"
-
 [node name="TextureRect2" type="TextureRect" parent="." unique_id=1224872475]
 texture_filter = 2
 layout_mode = 0
@@ -247,11 +210,6 @@ offset_right = 833.0
 offset_bottom = 556.0
 texture = ExtResource("9_dt0da")
 expand_mode = 1
-
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1650246519]
-stream = ExtResource("10_dt0da")
-bus = &"Music"
-parameters/looping = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=186141083]
 libraries/ = SubResource("AnimationLibrary_pqw7e")
@@ -324,18 +282,6 @@ theme_override_font_sizes/font_size = 60
 text = "BACK"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="click" type="AudioStreamPlayer2D" parent="Setting/exit2" unique_id=1217622736]
-position = Vector2(0, -362)
-stream = ExtResource("7_xgd8u")
-volume_db = 5.045
-bus = &"sfx"
-
-[node name="hover3" type="AudioStreamPlayer2D" parent="Setting/exit2" unique_id=1410131883]
-position = Vector2(0, -362)
-stream = ExtResource("8_m7qvm")
-volume_db = 5.045
-bus = &"sfx"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Setting" unique_id=835894019]
 layout_mode = 1
@@ -502,18 +448,14 @@ vertical_alignment = 1
 [connection signal="ready" from="." to="." method="_on_ready"]
 [connection signal="mouse_entered" from="TextureRect" to="." method="_on_texture_rect_mouse_entered"]
 [connection signal="mouse_exited" from="TextureRect" to="." method="_on_texture_rect_mouse_exited"]
-[connection signal="mouse_entered" from="TextureRect/CenterContainer/VBoxContainer/new game" to="." method="_on_new_game_mouse_entered"]
 [connection signal="pressed" from="TextureRect/CenterContainer/VBoxContainer/new game" to="." method="_on_new_game_pressed"]
 [connection signal="mouse_entered" from="TextureRect/CenterContainer/VBoxContainer/settings" to="." method="_on_resume_mouse_entered"]
-[connection signal="mouse_entered" from="TextureRect/CenterContainer/VBoxContainer/settings" to="." method="_on_settings_mouse_entered"]
 [connection signal="pressed" from="TextureRect/CenterContainer/VBoxContainer/settings" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="TextureRect/CenterContainer/VBoxContainer/settings" to="." method="_on_settings_pressed"]
-[connection signal="mouse_entered" from="TextureRect/CenterContainer/VBoxContainer/exit" to="." method="_on_exit_mouse_entered"]
 [connection signal="pressed" from="TextureRect/CenterContainer/VBoxContainer/exit" to="." method="_on_exit_pressed"]
 [connection signal="pressed" from="TextureRect/CenterContainer/VBoxContainer/howtoplay" to="." method="_on_how_to_play_pressed"]
 [connection signal="pressed" from="HowToPlay/Back" to="." method="_on_how_to_play_back_pressed"]
 [connection signal="ready" from="AnimationPlayer" to="." method="_on_animation_player_ready"]
-[connection signal="mouse_entered" from="Setting/exit2" to="." method="_on_exit_mouse_entered"]
 [connection signal="pressed" from="Setting/exit2" to="." method="_on_backoption_2_pressed"]
 [connection signal="value_changed" from="Setting/VBoxContainer/HBoxContainer/Music" to="Setting/VBoxContainer/HBoxContainer/Music" method="_on_value_changed"]
 [connection signal="value_changed" from="Setting/VBoxContainer/HBoxContainer2/SFX" to="Setting/VBoxContainer/HBoxContainer2/SFX" method="_on_value_changed"]
