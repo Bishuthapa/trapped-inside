@@ -19,7 +19,6 @@ signal room_cleared()
 
 const WARRIOR: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const GOBLIN: PackedScene = preload("res://scenes/enemies/Goblin.tscn")
-const LIZARD: PackedScene = preload("res://scenes/enemies/Lizardman.tscn")
 const SHIELD_KNIGHT: PackedScene = preload("res://scenes/enemies/ShieldKnight.tscn")
 const SHAMAN: PackedScene = preload("res://scenes/enemies/GoblinShaman.tscn")
 const SUMMON_CIRCLE: Script = preload("res://effects/summon_circle.gd")
@@ -30,20 +29,21 @@ const SPIKE_TRAP: Script = preload("res://effects/spike_trap.gd")
 const CHEST: Script = preload("res://effects/treasure_chest.gd")
 const HEALING_WELL: Script = preload("res://effects/healing_well.gd")
 const BONE: Script = preload("res://effects/bone_pickup.gd")
-const PILLAR_TURRET: PackedScene = preload("res://scenes/hazards/pillar_turret.tscn")
 
-# Spawn weights per floor: [warrior, goblin, lizardman, shield knight, shaman]
+# Spawn weights per floor: [warrior, goblin, shield knight, shaman]
 const ENEMY_WEIGHTS: Array = [
-	[0.5, 0.35, 0.0, 0.15, 0.0],
-	[0.3, 0.25, 0.2, 0.15, 0.1],
-	[0.2, 0.2, 0.25, 0.2, 0.15],
+	[0.55, 0.3, 0.15, 0.0],
+	[0.4, 0.25, 0.2, 0.15],
+	[0.3, 0.25, 0.25, 0.2],
 ]
-const FIRST_ROOM_WEIGHTS: Array = [1.0, 0.0, 0.0, 0.0, 0.0]
+const FIRST_ROOM_WEIGHTS: Array = [1.0, 0.0, 0.0, 0.0]
+# Goblins and shamans alive at once. More than this and the room fills with
+# fire and orbs, and fights stop being readable.
+const MAX_RANGED: Array[int] = [1, 1, 2]  # per floor
 const FIRST_WAVE: int = 3
 const WAVE_SIZE: int = 3
 const MIN_SPAWN_DISTANCE: float = 300.0
 const MIN_ENEMY_SPACING: float = 90.0
-const TURRET_CHANCE: float = 0.4  # floor 2+, rooms with pillars
 const TRAP_CHANCE: float = 0.6    # fight rooms after the first one
 const TRAP_TILES: int = 4         # traps are 4 x 4 tiles
 const SURVIVAL_TIME: float = 20.0 # + 5 s per floor
@@ -55,7 +55,7 @@ const LOCKED_DIM: float = 0.45
 const BOSS_FONT: FontFile = preload("res://UI/PirataOne-Regular.ttf")
 const MINI_BOSSES: Array = [
 	{"title": "Goblin Chief", "scene": "goblin", "hp": 750, "dmg": 1.4},
-	{"title": "Lizard Brute", "scene": "lizard", "hp": 1100, "dmg": 1.5},
+	{"title": "Shield Captain", "scene": "shield", "hp": 1000, "dmg": 1.1},
 	{"title": "Warrior Champion", "scene": "warrior", "hp": 1500, "dmg": 1.6},
 ]
 
@@ -103,7 +103,6 @@ func _ready() -> void:
 		_emit_objective.call_deferred()
 		return
 	_set_exit_open(false)
-	_spawn_turrets()
 	if RunState.room_kind == "survival":
 		_survive_left = SURVIVAL_TIME + 5.0 * RunState.floor_index
 	_spawn_enemies()
@@ -238,7 +237,7 @@ func _spawn_wave(count: int) -> void:
 	var dmg_mult := 1.0 + 0.10 * (floor_i - 1)
 
 	for i in count:
-		var scene := _pick_enemy(weights)
+		var scene := _pick_enemy(_limit_ranged(weights))
 		var enemy := scene.instantiate() as CharacterBody2D
 		# Also collide with pillars and border tiles (physics layer 1) so
 		# knockback can't push enemies through them. Keeps the enemy-vs-enemy bit.
@@ -287,8 +286,19 @@ func _appear(enemy_id: int, final_scale: Vector2) -> void:
 	Juice.dust_puff(enemy.global_position, 8)
 
 
+func _limit_ranged(weights: Array) -> Array:
+	# Weights without goblins and shamans while enough of them are alive.
+	var ranged := 0
+	for e in enemies_node.get_children():
+		if "retreat_distance" in e and e.state != e.State.DEAD:
+			ranged += 1
+	if ranged < MAX_RANGED[clampi(RunState.floor_index - 1, 0, MAX_RANGED.size() - 1)]:
+		return weights
+	return [weights[0], 0.0, weights[2], 0.0]
+
+
 func _pick_enemy(weights: Array) -> PackedScene:
-	var scenes: Array[PackedScene] = [WARRIOR, GOBLIN, LIZARD, SHIELD_KNIGHT, SHAMAN]
+	var scenes: Array[PackedScene] = [WARRIOR, GOBLIN, SHIELD_KNIGHT, SHAMAN]
 	var total := 0.0
 	for w in weights:
 		total += w
@@ -320,22 +330,9 @@ func _random_spawn_point() -> Vector2:
 	return Vector2(size.x * 0.5, 4) * RoomBuilder.TILE
 
 
-func _spawn_turrets() -> void:
-	var pillars: Array = layout.pillars
-	if RunState.floor_index < 2 or pillars.is_empty() or _rng.randf() > TURRET_CHANCE:
-		return
-	var hazards := Node2D.new()
-	hazards.name = "Hazards"
-	add_child(hazards)
-	var p: Vector2i = pillars[_rng.randi_range(0, pillars.size() - 1)]
-	var turret := PILLAR_TURRET.instantiate() as Node2D
-	hazards.add_child(turret)
-	turret.global_position = to_global(RoomBuilder.pillar_center(p))
-
-
 func _spawn_boss() -> void:
 	var def: Dictionary = MINI_BOSSES[clampi(RunState.floor_index - 1, 0, MINI_BOSSES.size() - 1)]
-	var scene: PackedScene = {"goblin": GOBLIN, "lizard": LIZARD, "warrior": WARRIOR}[def.scene]
+	var scene: PackedScene = {"goblin": GOBLIN, "shield": SHIELD_KNIGHT, "warrior": WARRIOR}[def.scene]
 	_boss = scene.instantiate() as CharacterBody2D
 	_boss.collision_mask |= 1
 	enemies_node.add_child(_boss)
@@ -553,7 +550,7 @@ func _spawn_traps() -> void:
 		return
 	var size: Vector2i = layout.size
 	var used: Array[Rect2i] = []
-	var wanted := _rng.randi_range(2, 3) + RunState.floor_index
+	var wanted := _rng.randi_range(2, 3)
 	for attempt in 60:
 		if used.size() >= wanted:
 			break

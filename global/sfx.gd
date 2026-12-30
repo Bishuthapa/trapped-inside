@@ -13,8 +13,6 @@ const LIBRARY: Dictionary = {
 	"sword_slice": preload("res://assets/audio/sfx/sword_slice.mp3"),
 	"hit": preload("res://assets/audio/sfx/normal_enemy_hit.mp3"),
 	"hit_large": preload("res://assets/audio/sfx/large_enemy_hit.mp3"),
-	"turret_fire": preload("res://assets/audio/sfx/goblin_fire_attack.wav"),
-	"turret_hit": preload("res://assets/audio/sfx/hit.wav"),
 	"pickup": preload("res://assets/audio/sfx/gen/pickup.wav"),
 	"unlock": preload("res://assets/audio/sfx/gen/unlock.wav"),
 	"heart": preload("res://assets/audio/sfx/gen/heart.wav"),

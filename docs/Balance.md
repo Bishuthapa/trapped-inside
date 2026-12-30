@@ -29,10 +29,8 @@ Level 3 waves use × (1 + 0.12 per wave).
 |---|---|---|---|---|---|---|
 | Warrior | melee bruiser | 240 | 276 | 3 / 4 (one combo) | 30 | 7 |
 | Goblin | ranged, retreats | 150 | 173 | 3 / 3 | 20 (thrown) | 10 |
-| Lizardman | charger, stunned after | 200 | 230 | 3 / 3 | 25 swipe, 35 charge | 6–8 |
 | L2 boss (warrior) | | — | 736 | ~10 (3 combos) | 33 | 6 |
 | L3 boss (warrior) | | 1340 | — | ~17 (6 combos) | 75 | 3 |
-| Spear turret | hazard | | | | 40 | 5 |
 | Shield Knight | blocks frontal hits, turns 2.4 rad/s | 320 | 368 | must flank or guard-break (heavy hit = half damage + 2.5 s stagger) | 38 | 6 |
 | Goblin Shaman | kites, homing orb, heals allies +35 / 5 s in 280 px | 120 | 138 | 2 | 18 (orb) | 12 |
 
@@ -45,6 +43,8 @@ Level 3 waves use × (1 + 0.12 per wave).
 | Survival room | 20 s + 5 s per floor, up to floor + 2 enemies alive, 5 + 3 x floor bones |
 | Treasure room | 12 + 6 x floor bones in the chest |
 | Rest room | heals 60% of max HP once |
+| Ranged enemies | at most 1 / 1 / 2 goblins and shamans alive on floors 1 / 2 / 3 |
+| Traps in fight rooms | 2-3 |
 | Spike trap | 1.7 s down, 0.55 s warning, 0.7 s up; 20 to the player, 45 to enemies |
 
 ### Mini-bosses (4th generated room of each floor)
@@ -52,7 +52,7 @@ Level 3 waves use × (1 + 0.12 per wave).
 | Floor | Champion | HP | Damage | Twist | Enraged (≤ 50% HP) |
 |---|---|---|---|---|---|
 | 1 | Goblin Chief | 750 (~9 hits) | 20 × 1.4 = 28 per volley (a fan hits at most once) | throws a fan of 3 | fan of 5, faster throws |
-| 2 | Lizard Brute | 1100 (~13 hits) | round(25 × 1.1) × 1.5 = 42 swipe, 59 charge | charges every 2.2 s, 0.9 s stun after | charges every 1.3 s, shorter wind-up and stun |
+| 2 | Shield Captain | 1000 | round(38 × 1.1) × 1.1 = 46 | blocks every hit from the front; a heavy hit breaks the guard for 2.5 s | swings 35% faster, moves 25% faster |
 | 3 | Warrior Champion | 1500 (~17 hits) | 30 × 1.2 × 1.6 = 58 | hard to knock back | swings 35% faster, moves 25% faster |
 
 All champions: 1.5x size, knockback taken x0.35, always drop a heart, and the room's

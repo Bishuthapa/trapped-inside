@@ -1,11 +1,11 @@
 extends "res://scripts/enemies/enemy.gd"
 
 # Goblin = ranged skirmisher. Keeps its distance, backs off when the player
-# gets close, and throws a projectile after a short wind-up. The throw
+# gets close, and throws a fireball after a short wind-up. The throw
 # direction is locked when the wind-up starts, so a sidestep or dash dodges it.
 # Stats live in Goblin.tscn.
 
-const PROJECTILE_SCENE: PackedScene = preload("res://effects/turret_arrow.tscn")
+const FIREBALL: Script = preload("res://effects/fireball.gd")
 
 @export var retreat_distance: float = 190.0
 @export var projectile_speed: float = 460.0
@@ -64,7 +64,8 @@ func _attack_hitbox_on(attack_dir: Vector2) -> void:
 	for i in count:
 		var angle := (i - (count - 1) * 0.5) * BOSS_FAN_SPREAD
 		var dir := attack_dir.rotated(angle)
-		var projectile := PROJECTILE_SCENE.instantiate() as Area2D
+		var projectile := Area2D.new()
+		projectile.set_script(FIREBALL)
 		projectile.setup(dir, projectile_speed, attack_damage)
 		projectile.volley = volley
 		parent.add_child(projectile)

@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ca233i21eih6t" path="res://assets/tilesets/decorative.png" id="5_jp70a"]
 [ext_resource type="PackedScene" uid="uid://bq8sqr4xsvr2l" path="res://scenes/player/player.tscn" id="6_fpwoa"]
 [ext_resource type="PackedScene" uid="uid://dus388dmuudft" path="res://scenes/enemies/enemy.tscn" id="7_thsdl"]
-[ext_resource type="PackedScene" uid="uid://bb230f1tftab5" path="res://scenes/hazards/spear_turret.tscn" id="8_speart"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spike_trap.tscn" id="8_speart"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yplew"]
 texture = ExtResource("2_uali0")
@@ -12446,11 +12446,11 @@ position = Vector2(1986, 923)
 [node name="Enemy9" parent="Enemies" unique_id=989221587 instance=ExtResource("7_thsdl")]
 position = Vector2(1986, 923)
 
-[node name="SpearTurret" parent="." unique_id=1111514193 instance=ExtResource("8_speart")]
-position = Vector2(1282, 576)
+[node name="SpikeTrap" parent="." unique_id=1111514193 instance=ExtResource("8_speart")]
+position = Vector2(1264, 528)
 
-[node name="SpearTurret2" parent="." unique_id=1585453254 instance=ExtResource("8_speart")]
-position = Vector2(927, 1392)
+[node name="SpikeTrap2" parent="." unique_id=1585453254 instance=ExtResource("8_speart")]
+position = Vector2(896, 1328)
 
 [node name="Effects" type="Node2D" parent="." unique_id=488624059]
 unique_name_in_owner = true
