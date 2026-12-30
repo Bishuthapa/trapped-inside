@@ -359,7 +359,7 @@ func _spawn_boss() -> void:
 	_summon(_boss, 0.4)
 	_build_boss_bar(def.title)
 	Music.play("boss", 0.8)
-	Sfx.play.call_deferred("champion_horn", Vector2.INF, false)
+	Sfx.play.call_deferred("champion_roar", Vector2.INF, false)
 	Juice.text_popup.call_deferred(_boss.global_position + Vector2(0, -40), def.title, Color(1.0, 0.7, 0.2))
 
 
@@ -479,6 +479,8 @@ func _run_survival(delta: float) -> void:
 	var second := ceili(_survive_left)
 	if second != _last_second:
 		_last_second = second
+		if second <= 5:
+			Sfx.play("timer_tick", Vector2.INF, false)
 		_emit_objective()
 	# Keep the pressure steady: refill whenever there are fewer than the cap.
 	_spawn_gap -= delta

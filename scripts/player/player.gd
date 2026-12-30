@@ -418,7 +418,7 @@ func _start_swing() -> void:
 	# Small step into the swing; bigger on the finisher.
 	move_and_collide(attack_dir * COMBO_LUNGE[_combo_step])
 	_squash(1.12 if _is_finisher() else 1.06)
-	Sfx.play("sword_swing")
+	Sfx.play("sword_heavy" if _is_finisher() else "sword_swing")
 
 
 func _process_swing(delta: float) -> void:
@@ -493,13 +493,11 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 	if _invulnerable or _hurt_safe_left > 0.0 or state == State.DEAD or _is_respawning:
 		return
 	_hurt_safe_left = HURT_SAFE_TIME
+	# Check first: losing a life refills the health bar straight away.
+	var fatal: bool = damage_taken >= _player_data.hitpoints
 	_player_data.take_damage(damage_taken)
 	Juice.damage_number(global_position, damage_taken, Juice.COLOR_PLAYER_HURT)
-	Sfx.play("hurt")
-	if _player_data.hitpoints <= 0:
-		Sfx.play("sword_slice")
-	else:
-		Sfx.play("hit")
+	Sfx.play("player_death" if fatal else "hurt")
 	_flash_hurt()
 	_shake_camera()
 	_apply_knockback(source_pos)
@@ -684,7 +682,7 @@ func _on_hit_box_area_entered(area: Area2D) -> void:
 		var heal := int(RunState.mod("heal_on_kill"))
 		if heal > 0:
 			_player_data.heal(heal)
-		Sfx.play("sword_slice")
+		Sfx.play("kill")
 		# Killing blow: bigger shake to sell the kill (hitstop is fired by
 		# the enemy's own death() via the Juice autoload).
 		_shake_camera(10.0, 0.28)

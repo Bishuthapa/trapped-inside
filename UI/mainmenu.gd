@@ -101,30 +101,19 @@ func _add_accessibility_toggles() -> void:
 	options_box.add_child(replay)
 
 func _on_new_game_pressed() -> void:
-	$"TextureRect/CenterContainer/VBoxContainer/new game/click".play()
 	new_game_pressed.emit("main_menu")
 
 func _on_settings_pressed() -> void:
-	$TextureRect/CenterContainer/VBoxContainer/settings/click.play()
 	settings_pressed.emit("main_menu")
 	v_box_container.visible = false
 	setting.visible = true
 	UIFocus.focus_first(setting)
 
 func _on_exit_pressed() -> void:
-	$TextureRect/CenterContainer/VBoxContainer/exit/click.play()
 	exit_pressed.emit("main_menu")
 
-func _on_new_game_mouse_entered() -> void:
-	$"TextureRect/CenterContainer/VBoxContainer/new game/hover".play()
-
-func _on_settings_mouse_entered() -> void:
-	$TextureRect/CenterContainer/VBoxContainer/settings/hover2.play()
-
-func _on_exit_mouse_entered() -> void:
-	$TextureRect/CenterContainer/VBoxContainer/exit/hover3.play()
-
 func _on_ready() -> void:
+	Sfx.stop_all()  # the win fanfare may still be playing
 	Music.play("menu", 1.5)
 
 func _on_animation_player_ready() -> void:

@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://b1t3n2a83nss6" path="res://assets/effects/death.tscn" id="2_s4grb"]
 [ext_resource type="Texture2D" uid="uid://dvhh2uiu7y7m4" path="res://assets/sprites/enemies/Torch_Red.png" id="3_gv1lv"]
 [ext_resource type="Texture2D" uid="uid://btdh68t10ifd3" path="res://UI/Banners/Carved_3Slides.png" id="3_s4grb"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_fire_attack.wav" id="4_fireatk"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_onrkg"]
 radius = 29.017237
@@ -404,7 +403,6 @@ max_hitpoints = 150
 aggro_range = 550.0
 attack_range = 360.0
 death_packed = ExtResource("2_s4grb")
-attack_sfx = ExtResource("4_fireatk")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1419222440]
 position = Vector2(0, -32)

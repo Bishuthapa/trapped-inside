@@ -76,7 +76,7 @@ func _refresh() -> void:
 func _focus_first() -> void:
 	for b in find_children("*", "Button", true, false):
 		if b.is_visible_in_tree() and not b.disabled and not b.is_queued_for_deletion():
-			b.grab_focus()
+			UIFocus.focus_quietly(b)
 			return
 
 
@@ -115,6 +115,7 @@ func _card(u: Dictionary) -> Control:
 	if owned and u.category == "skin":
 		var equipped: bool = SaveData.get_setting("skin") == u.id
 		button.text = "Equipped (click to remove)" if equipped else "Equip"
+		button.set_meta(UIFocus.OWN_SOUND, true)
 		button.pressed.connect(_toggle_skin.bind(u.id))
 	elif owned:
 		button.text = "Owned"
@@ -125,6 +126,7 @@ func _card(u: Dictionary) -> Control:
 	else:
 		button.text = "Buy — %d bones" % int(u.cost)
 		button.disabled = SaveData.get_bones() < int(u.cost)
+		button.set_meta(UIFocus.OWN_SOUND, true)
 		button.pressed.connect(_buy.bind(u.id))
 	box.add_child(button)
 	return panel
@@ -132,13 +134,13 @@ func _card(u: Dictionary) -> Control:
 
 func _toggle_skin(id: String) -> void:
 	SaveData.set_setting("skin", "" if SaveData.get_setting("skin") == id else id)
-	Sfx.play("upgrade_pick")
+	Sfx.play("equip")
 	_refresh()
 
 
 func _buy(id: String) -> void:
 	if UnlockCatalog.buy(id):
-		Sfx.play("unlock")
+		Sfx.play("buy", Vector2.INF, false)
 		_refresh()
 
 

@@ -13,6 +13,7 @@ const HEART_CHANCE: float = 0.06
 var whole: Rect2
 var broken: Rect2
 var tint: Color = Color.WHITE
+var break_sound: String = "break_wood"
 var pixel_scale: float = 2.0
 
 var _sprite: Sprite2D
@@ -68,7 +69,7 @@ func take_damage(_amount: int, source_pos: Vector2 = Vector2.INF) -> void:
 	z_index = 0
 	var away := Vector2.UP if source_pos == Vector2.INF else (global_position - source_pos).normalized()
 	Juice.hit_burst(global_position + Vector2(0, 16), away, Color(0.75, 0.6, 0.45), 12)
-	Sfx.play("hit", global_position)
+	Sfx.play(break_sound, global_position)
 	# Called from a physics callback: change collision and add pickups deferred.
 	for child in get_children():
 		if child is CollisionShape2D:
