@@ -40,7 +40,7 @@ Level 3 waves use × (1 + 0.12 per wave).
 
 | Thing | Numbers |
 |---|---|
-| Fight room | 2 / 4 / 5 enemies on floor 1, +2 per floor, 3 at a time |
+| Fight room | 2 / 4 / 5 enemies on floor 1, +2 per floor; waves of 3, the next one comes when one enemy is left (so up to 4 alive) |
 | Elite room | floor + 2 enemies, `floor` of them elite: HP x1.8, damage x1.25, 4 + 2 x floor bones |
 | Survival room | 20 s + 5 s per floor, up to floor + 2 enemies alive, 5 + 3 x floor bones |
 | Treasure room | 12 + 6 x floor bones in the chest |

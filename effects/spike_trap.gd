@@ -27,7 +27,7 @@ func _ready() -> void:
 	_area.collision_mask = 16 | 32  # enemy and player hurtboxes
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(SIZE - 14.0, SIZE - 14.0)
+	rect.size = Vector2(SIZE + 16.0, SIZE + 16.0)  # rough check; _stands_here() decides
 	shape.shape = rect
 	_area.add_child(shape)
 	add_child(_area)
@@ -47,13 +47,20 @@ func _physics_process(delta: float) -> void:
 		_hit.clear()
 	for area in _area.get_overlapping_areas():
 		var target: Node = area.owner
-		if target == null or target in _hit or target.is_in_group("breakable") or not target.has_method("take_damage"):
+		if target == null or target in _hit or target.is_in_group("breakable") or not target.has_method("take_damage") or not _stands_here(target):
 			continue
 		_hit.append(target)
 		if target.is_in_group("player"):
 			target.take_damage(PLAYER_DAMAGE, global_position)
 		else:
 			target.take_damage(ENEMY_DAMAGE)
+
+
+func _stands_here(target: Node2D) -> bool:
+	# Hurtboxes cover the whole body. Only the feet (the node's origin) count,
+	# so standing just below the grate is safe.
+	var feet := to_local(target.global_position)
+	return absf(feet.x) <= SIZE * 0.5 and absf(feet.y) <= SIZE * 0.5
 
 
 func _draw() -> void:

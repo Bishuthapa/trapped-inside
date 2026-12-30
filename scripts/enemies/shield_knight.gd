@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	if _guard_broken_left > 0.0:
 		_guard_broken_left -= delta
 		if _guard_broken_left <= 0.0:
-			_visual().self_modulate = Color.WHITE
+			_visual().self_modulate = ELITE_TINT if is_elite else Color.WHITE
 			Juice.text_popup(global_position, "Guard up", Color(0.75, 0.8, 0.9))
 	# Turn the shield slowly towards the player.
 	var player := _get_player()
