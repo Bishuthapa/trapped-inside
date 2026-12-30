@@ -493,9 +493,11 @@ func take_damage(damage_taken: int, source_pos: Vector2 = Vector2.INF) -> void:
 	if _invulnerable or _hurt_safe_left > 0.0 or state == State.DEAD or _is_respawning:
 		return
 	_hurt_safe_left = HURT_SAFE_TIME
+	# Check first: losing a life refills the health bar straight away.
+	var fatal: bool = damage_taken >= _player_data.hitpoints
 	_player_data.take_damage(damage_taken)
 	Juice.damage_number(global_position, damage_taken, Juice.COLOR_PLAYER_HURT)
-	Sfx.play("player_death" if _player_data.hitpoints <= 0 else "hurt")
+	Sfx.play("player_death" if fatal else "hurt")
 	_flash_hurt()
 	_shake_camera()
 	_apply_knockback(source_pos)
