@@ -263,8 +263,7 @@ static func pillar_center(top_left: Vector2i) -> Vector2:
 	return Vector2((top_left.x + PILLAR_W * 0.5) * TILE, (top_left.y + PILLAR_H * 0.5) * TILE)
 
 
-# Generous bounds covering every enemy's collision body (origin at the feet;
-# the Lizardman's circle reaches 52 px up).
+# Generous bounds covering every enemy's collision body (origin at the feet).
 const SPAWN_BODY: Rect2 = Rect2(-32, -64, 64, 72)
 
 

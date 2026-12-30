@@ -2,7 +2,7 @@
 
 <p align="center">
   <em>You wake up in a cage, deep under the earth.<br>
-  The halls are full of goblins, warriors and lizardmen.<br>
+  The halls are full of goblins, warriors and shield knights.<br>
   There is one way out: through all of them.</em>
 </p>
 
@@ -35,13 +35,12 @@ random rooms, upgrades after every fight, and a reason to run it one more time.
   | Enemy | How it fights | How to beat it |
   |---|---|---|
   |  **Warrior** | Walks up and swings hard | Hit first, dash out, finish the combo |
-  |  **Goblin** | Keeps its distance and throws | Sidestep the throw, then close in |
-  |  **Lizardman** | Marks a red line, then charges | Dodge the charge and punish the stun |
+  |  **Goblin** | Keeps its distance and throws fireballs | Sidestep the throw, then close in |
   |  **Shield Knight** | Blocks every hit from the front, turns slowly | Get behind it, or smash the guard with your heavy third hit |
   |  **Goblin Shaman** | Casts homing orbs and heals its friends | Kill it first; sidestep the orbs |
-  |  **Spear turrets** | Fire spears from the pillars | Keep moving |
+  |  **Spike traps** | Glow red, then shoot up from the floor | Step off, or lure enemies onto them |
 
-- **Champions:** a mini-boss guards the end of every floor (Goblin Chief, Lizard Brute, Warrior Champion). They enrage at half health, and beating one earns a rare upgrade.
+- **Champions:** a mini-boss guards the end of every floor (Goblin Chief, Shield Captain, Warrior Champion). They enrage at half health, and beating one earns a rare upgrade.
 - **Bosses** in the Deep Halls and the Final Chamber.
 - **Feedback:** damage numbers, hit sparks, screen shake and a short freeze on kills.
 - **Keyboard + mouse or gamepad**, with full menu navigation on a controller.

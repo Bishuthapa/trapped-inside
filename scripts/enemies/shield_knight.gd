@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	if _guard_broken_left > 0.0:
 		_guard_broken_left -= delta
 		if _guard_broken_left <= 0.0:
-			_visual().self_modulate = ELITE_TINT if is_elite else Color.WHITE
+			_visual().self_modulate = _normal_tint()
 			Juice.text_popup(global_position, "Guard up", Color(0.75, 0.8, 0.9))
 	# Turn the shield slowly towards the player.
 	var player := _get_player()
@@ -44,6 +44,12 @@ func _physics_process(delta: float) -> void:
 	# attack face where it swings).
 	if state != State.DEAD and not _is_attacking:
 		_visual().flip_h = _facing.x < 0.0
+
+
+func _normal_tint() -> Color:
+	if _enraged:
+		return ENRAGE_TINT
+	return ELITE_TINT if is_elite else Color.WHITE
 
 
 func receive_hit(damage_taken: int, source_pos: Vector2, heavy: bool) -> void:

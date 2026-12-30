@@ -47,7 +47,7 @@ Rarity: common 70%, rare 25%, legendary 5%. One reroll per pick (more via unlock
    for normal enemies, 15–25 for bosses. Upgrades need room to feel meaningful.
 2. **3-hit combo** with a heavier finisher.
 3. **Dash i-frames already exist** — add a "perfect dodge" reward (brief slow-mo + bonus hit).
-4. **Enemy roles:** Goblin = ranged thrower, Lizardman = charger, Base = melee bruiser,
+4. **Enemy roles:** Goblin = ranged thrower, Shield Knight = blocker, Base = melee bruiser,
    new Shield enemy = must hit from behind or after a dash.
 5. **Real bosses:** 2–3 phases with readable telegraphs, one per floor.
 6. Damage numbers + hit particles.
@@ -83,7 +83,7 @@ daily-seed mode is possible later.
 - [x] 3-hit combo + finisher, dash-cancel after the hit window
 - [x] Perfect dodge (slow-mo, attack reset, next hit x1.5)
 - [x] Damage numbers, hit particles
-- [x] Distinct enemy behaviors (ranged goblin, charging lizard)
+- [x] Distinct enemy behaviors (ranged goblin, blocking shield knight, healing shaman)
 - [ ] Playtest and tune numbers in docs/Balance.md
 - [x] Shield enemy (Shield Knight) + Goblin Shaman support enemy
 - [ ] Multi-phase bosses
@@ -96,7 +96,7 @@ daily-seed mode is possible later.
 - [x] Generated rooms (`RoomBuilder`): arenas built in code from the hand-made levels' tiles; size, pillar layout, candles and enemies come from the run seed
 - [x] Run structure: 3 floors x (4 generated rooms + the floor's hand-made level as its finale); floor tints blue / green / red
 - [x] Healing: full heal on a new floor, +20% between rooms
-- [x] Mini-boss in the last generated room of each floor: Goblin Chief / Lizard Brute / Warrior Champion, enrage at half HP, boss bar, rare-or-better reward pick and a guaranteed heart
+- [x] Mini-boss in the last generated room of each floor: Goblin Chief / Shield Captain / Warrior Champion, enrage at half HP, boss bar, rare-or-better reward pick and a guaranteed heart
 - [x] Door choice after the first two rooms: fight, elite, survival, treasure or rest; spike traps
 - [ ] HUD list of current upgrades
 

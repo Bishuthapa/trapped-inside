@@ -69,8 +69,6 @@ func _ready() -> void:
 	# Top-down: no floors or moving platforms (see player.gd), so enemies
 	# can't ride the player or each other either.
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	# AnimationTree only exists on the Sprite2D-based enemies (Warrior/Goblin);
-	# the Lizardman subclass uses an AnimatedSprite2D and has no tree.
 	if animation_tree:
 		animation_tree.set_active(true)
 		animation_playback = animation_tree["parameters/playback"]
@@ -86,7 +84,7 @@ func _setup_visuals() -> void:
 	Visuals.add_shadow(self, 50.0, 15.0, -2.0)
 
 
-# --- Overridable visual hooks (Lizardman overrides these) ---
+# --- Overridable visual hooks (subclasses may replace these) ---
 
 func _visual() -> Node2D:
 	return $Sprite2D
@@ -94,7 +92,7 @@ func _visual() -> Node2D:
 
 func _attack_hitbox_on(_attack_dir: Vector2) -> void:
 	# Warrior/Goblin enable HitBox via AnimationPlayer tracks; subclasses
-	# without those tracks (Lizardman) drive the hitbox here instead.
+	# without those tracks drive the hitbox here instead.
 	pass
 
 
