@@ -398,6 +398,7 @@ script = ExtResource("1_abxm6")
 speed = 150
 attack_damage = 20
 attack_speed = 1.6
+attack_windup = 0.0
 hitpoints = 150
 max_hitpoints = 150
 aggro_range = 550.0

@@ -27,7 +27,7 @@ func _determine_next_state() -> State:
 	if d < retreat_distance:
 		return State.CHASE  # move() turns CHASE into a retreat at close range
 	if d <= attack_range:
-		return State.ATTACK
+		return State.ATTACK if can_attack_now() else State.IDLE
 	if d <= aggro_range:
 		return State.CHASE
 	if global_position.distance_to(spawn_point) > 32.0:

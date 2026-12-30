@@ -26,7 +26,10 @@ const ENEMY_WEIGHTS: Array = [
 	[0.3, 0.25, 0.2, 0.15, 0.1],
 	[0.2, 0.2, 0.25, 0.2, 0.15],
 ]
-const MIN_SPAWN_DISTANCE: float = 340.0
+const FIRST_ROOM_WEIGHTS: Array = [1.0, 0.0, 0.0, 0.0, 0.0]
+const FIRST_WAVE: int = 3
+const WAVE_SIZE: int = 3
+const MIN_SPAWN_DISTANCE: float = 300.0
 const MIN_ENEMY_SPACING: float = 90.0
 const TURRET_CHANCE: float = 0.4  # floor 2+, rooms with pillars
 const LOCKED_DIM: float = 0.45
@@ -45,7 +48,8 @@ const MINI_BOSSES: Array = [
 
 var layout: Dictionary
 var _rng := RandomNumberGenerator.new()
-var _enemies_left: int = 0
+var _enemies_left: int = 0  # alive + still to come
+var _waiting: int = 0       # enemies that arrive in a later wave
 var _exit_open: bool = false
 var _door_area: Area2D
 var _spawn_points: Array[Vector2] = []
@@ -61,6 +65,8 @@ func _ready() -> void:
 
 	player.global_position = to_global(layout.player_start)
 	player.spawn_position = player.global_position
+	player.limit_camera(Rect2(to_global(layout.camera_area.position), layout.camera_area.size))
+	player.snap_camera()
 
 	_build_exit()
 	_set_exit_open(false)
@@ -80,7 +86,7 @@ func _send_tiles_to_back() -> void:
 	# Tile layers were added after Player/Enemies; draw them underneath.
 	var i := 0
 	for child in get_children():
-		if child is TileMapLayer:
+		if child is TileMapLayer or child.name == "Props":
 			move_child(child, i)
 			i += 1
 
@@ -126,13 +132,25 @@ func _set_exit_open(open: bool) -> void:
 
 
 func _spawn_enemies() -> void:
+	# Rooms start small and grow: floor 1 is 2, then 4 enemies; floor 3 is
+	# 6, then 8. Only FIRST_WAVE of them are in the room at the start.
+	var total := RunState.floor_index * 2 + (RunState.room_index - 1) * 2
+	if is_boss_room():
+		total = RunState.floor_index  # the champion is the main fight
+	_enemies_left += total
+	var first := mini(total, FIRST_WAVE)
+	_waiting = total - first
+	_spawn_wave(first)
+
+
+func _spawn_wave(count: int) -> void:
 	var floor_i: int = RunState.floor_index
 	var room_i: int = RunState.room_index
-	var count := 3 + floor_i + (room_i - 1)
-	if is_boss_room():
-		count = 1 + floor_i  # the champion is the main fight
 	var weights: Array = ENEMY_WEIGHTS[clampi(floor_i - 1, 0, ENEMY_WEIGHTS.size() - 1)]
+	if floor_i == 1 and room_i == 1:
+		weights = FIRST_ROOM_WEIGHTS  # learn the basics on plain warriors
 	var hp_mult := 1.0 + 0.15 * (floor_i - 1) + 0.05 * (room_i - 1)
+	_spawn_points.clear()
 	var dmg_mult := 1.0 + 0.10 * (floor_i - 1)
 
 	for i in count:
@@ -148,7 +166,6 @@ func _spawn_enemies() -> void:
 		if enemy.has_method("scale_stats"):
 			enemy.scale_stats(hp_mult, dmg_mult)
 		enemy.died.connect(_on_enemy_died)
-		_enemies_left += 1
 		_summon(enemy, i * SUMMON_STAGGER)
 
 
@@ -198,10 +215,10 @@ func _pick_enemy(weights: Array) -> PackedScene:
 
 func _random_spawn_point() -> Vector2:
 	var size: Vector2i = layout.size
-	var start: Vector2 = layout.player_start
+	var start: Vector2 = to_local(player.global_position)  # later waves: where they are now
 	for attempt in 60:
-		var p := Vector2(_rng.randf_range(3, size.x - 3), _rng.randf_range(3, size.y * 0.7)) * RoomBuilder.TILE
-		if p.distance_to(start) < MIN_SPAWN_DISTANCE or not RoomBuilder.body_fits(p, size, layout.pillars):
+		var p := Vector2(_rng.randf_range(3, size.x - 3), _rng.randf_range(5, size.y - 4)) * RoomBuilder.TILE
+		if p.distance_to(start) < MIN_SPAWN_DISTANCE or not RoomBuilder.body_fits(p, size, layout.pillars, layout.blocks):
 			continue
 		var crowded := false
 		for q in _spawn_points:
@@ -241,7 +258,7 @@ func _spawn_boss() -> void:
 	# Scattered pillars can sit there; step sideways/down until the body fits.
 	for i in 24:
 		var candidate := spot + Vector2((i % 2 * 2 - 1) * (i / 2) * 48.0, (i / 8) * 64.0)
-		if RoomBuilder.body_fits(candidate, size, layout.pillars):
+		if RoomBuilder.body_fits(candidate, size, layout.pillars, layout.blocks):
 			spot = candidate
 			break
 	_boss.global_position = to_global(spot)
@@ -328,6 +345,12 @@ func _on_enemy_died(_pos: Vector2) -> void:
 	_enemies_left = maxi(_enemies_left - 1, 0)
 	if _enemies_left > 0:
 		_emit_objective()
+		# One left standing: bring in the next wave.
+		if _waiting > 0 and _enemies_left - _waiting <= 1:
+			var next := mini(_waiting, WAVE_SIZE)
+			_waiting -= next
+			_spawn_wave.call_deferred(next)
+			Sfx.play("summon", Vector2.INF, false)
 		return
 	_set_exit_open(true)
 	objective_changed.emit("%s — Room cleared! Take the exit" % RunState.room_label())
